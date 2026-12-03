@@ -1,7 +1,8 @@
 // Written with AI assistance (Claude Code). See AI_USE.md.
 // Layout checks for the redesign. Always on: no horizontal scroll on any surface at 1280, 1366,
 // 1440, 1920 and 390 px. With ARIADNE_SCREENS=1: screenshots of every surface at 1440 x 900,
-// 1366 x 768 and 390 x 844, plus the storm replay mid-alert, saved in screens/ (not committed).
+// 1366 x 768 and 390 x 844, plus the storm replay mid-alert, saved in screens/ (not committed) or
+// in ARIADNE_SCREENS_DIR.
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
@@ -10,7 +11,7 @@ import { expect, type Page, test } from "@playwright/test";
 test.use({ launchOptions: { args: ["--use-gl=angle", "--use-angle=swiftshader"] } });
 
 const TABS = ["Habitat Planner", "Visor HUD", "Cuff Tablet", "Cuff card", "Validation", "About"];
-const OUT = resolve(process.cwd(), "..", "screens");
+const OUT = resolve(process.cwd(), "..", process.env.ARIADNE_SCREENS_DIR ?? "screens");
 
 async function openTab(page: Page, name: string) {
   await page.getByRole("tab", { name }).click();
