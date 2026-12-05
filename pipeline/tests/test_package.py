@@ -272,3 +272,22 @@ def test_packaged_plans_carry_relay_comm_shadows_and_overcautious_marks(preset):
                   default=0.0)  # fmt: skip
     assert longest <= plan["totals"]["longest_comm_shadow_min"] + 1.0
     assert "relay site it is parked at" in plan["timeline"]["comm_note"]
+
+
+def test_map_palettes_follow_the_comfort_rules():
+    """UI comfort pass: walkability is clear, a light veil and a dark scrim (lightness only); the
+    ramps are cividis stopping short of its lightest step; area fills stay at or under 60% alpha;
+    analysis layers open at opacity 0.5."""
+    from ariadne.package import run
+
+    go, caution, nogo = run.GO, run.CAUTION, run.NOGO
+    assert go[3] == 0
+    lum = lambda c: 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]  # noqa: E731 (order only)
+    assert lum(caution) > 200 and lum(nogo) < 20
+    for c in (caution, nogo, run.RIDGE, run.HOLLOW):
+        assert c[3] <= 153
+    assert run.RAMP_ALPHA <= 153
+    assert run.ANALYSIS_OPACITY == 0.5
+    assert len(run.CIVIDIS) == 8 and run.CIVIDIS[0] == [0, 34, 78]
+    assert run.CIVIDIS[-1] != [254, 232, 56]  # the light end stops short of cividis's last step
+    assert lum(run.RIDGE) > 200 and lum(run.HOLLOW) < 30

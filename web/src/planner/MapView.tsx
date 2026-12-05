@@ -8,6 +8,9 @@ import { useEffect, useMemo, useState } from "react";
 import LabelMark from "./LabelMark";
 import { isAnalysis, type LayerState, Swatch } from "./LayerPanel";
 import type { Layer, Manifest, Plan } from "./types";
+import { MAP_STYLE } from "./mapStyle";
+
+export { MAP_STYLE };
 
 interface Props {
   manifest: Manifest;
@@ -19,17 +22,7 @@ interface Props {
 
 type XY = [number, number];
 
-/** Map symbols, the same in both themes because they sit on the imagery: the route is a 3 px
- * accent core on a 1.5 px dark casing; stations are dark discs with light numbers; relay sites
- * are hollow light diamonds. */
-export const MAP_STYLE = {
-  routeCore: [127, 200, 214, 255] as [number, number, number, number],
-  routeCasing: [10, 12, 16, 235] as [number, number, number, number],
-  coreWidth: 3,
-  casingWidth: 1.5,
-  dark: [16, 19, 26, 255] as [number, number, number, number],
-  light: [232, 236, 242, 255] as [number, number, number, number],
-};
+// map symbols (mapStyle.ts) are the same in both themes because they sit on the imagery;
 // a relay site is drawn as a hollow diamond (a vector glyph, not an image)
 const DIAMOND =
   "data:image/svg+xml;charset=utf-8," +
