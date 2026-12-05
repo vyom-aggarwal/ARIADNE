@@ -146,6 +146,12 @@ Checked for the footprint-scale slope and the seam map. Pages were read in a bro
 | `nasa-apollo14-details` | NASA, Apollo 14 Mission Details, https://www.nasa.gov/missions/apollo/apollo-14-mission-details/ (updated Sep 29, 2023), and image AS14-66-09305 on https://www.nasa.gov/mission/apollo-14/ | OK (HTTP 200) | Feb. 6, 1971 (EVA-2): Shepard and Mitchell were "attempting to reach the rim of Cone crater"; NASA estimates they were within 50 to 75 m of the rim when told to collect samples and head back. The page does not mention navigation. AS14-66-09305 (EVA-1, Feb. 5, 1971) shows the lunar module with Cone Crater behind. Used for the video hook. The Apollo Lunar Surface Journal links now redirect to a landing page. |
 | `spaceapps-2026-guides` | NASA Space Apps 2026 Project Submission Guide and Judging & Awards Guide, https://www.spaceappschallenge.org/resources/project-submission-guide/ and https://www.spaceappschallenge.org/resources/judging-awards-guide/ | OK in Chrome (both dated November 13, 2026); curl and the fetch tool fail on the site's certificate chain from this machine | Read for docs/SUBMISSION.md: form fields, the 30-second video or 7-slide demo, English subtitles, the "Use of Super Intelligence (SI)" field, SI disclosure in descriptive text and metadata, the five judging criteria. |
 
+## UI comfort pass (2026-12-04 UTC)
+
+| ID | Source | Status | What was confirmed |
+| --- | --- | --- | --- |
+| `matplotlib-cividis` | matplotlib, `lib/matplotlib/_cm_listed.py` (`_cividis_data`), https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_cm_listed.py | OK (HTTP 200) | The 256-step cividis table (RGB in 0 to 1). The map ramps use 8 of its steps, from 0 to 0.875, rounded to 0-255, so the light end stops short of white; they are in `pipeline/ariadne/package/run.py` (`CIVIDIS`). The map is from Nuñez, Anderton and Renslow 2018, PLOS ONE 13(7):e0199239, https://doi.org/10.1371/journal.pone.0199239 (CC BY 4.0). Credited in CREDITS.md. |
+
 ## Not yet verified (needed in later phases)
 
 | ID | Source | Phase | Status |
