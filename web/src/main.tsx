@@ -3,6 +3,10 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./styles.css";
+import { applyTheme, readTheme } from "./theme";
+
+// the remembered theme before the first paint, so a pinned theme never flashes the other one
+applyTheme(readTheme());
 
 const root = document.getElementById("root");
 if (!root) throw new Error("missing #root element");
