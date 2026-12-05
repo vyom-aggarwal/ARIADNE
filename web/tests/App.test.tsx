@@ -1,6 +1,6 @@
 // Written with AI assistance (Claude Code). See AI_USE.md.
 // The page around the Habitat Planner (acceptance test A7, updated in Phase 4).
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 import App from "../src/App";
@@ -25,6 +25,8 @@ describe("page", () => {
   it("links to the source code, AI use and credits", () => {
     render(<App />);
     const nav = screen.getByRole("navigation", { name: /project links/i });
+    // the links sit in one overflow menu in the mission bar
+    fireEvent.click(within(nav).getByRole("button", { name: /project links/i }));
     const links = within(nav).getAllByRole("link");
     const byName = (re: RegExp) => links.find((a) => re.test(a.textContent ?? ""));
     expect(byName(/source code/i)?.getAttribute("href")).toBe(REPO_URL);

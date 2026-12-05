@@ -1,6 +1,7 @@
 // Written with AI assistance (Claude Code). See AI_USE.md.
 // Tests G2, G3 and G5: the HUD shows at most four elements in every state, in priority order,
-// in white and cyan with a shape for each element, visible to colorblind viewers on any ground.
+// in white and cyan with a shape for each element, on soft plates that keep them readable to
+// colorblind viewers over any ground and the sky.
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -8,14 +9,16 @@ import { bearingDeg, endTime, relativeBearing, snapshot } from "../src/core/eva/
 import {
   contrast,
   type Deficiency,
+  greyOfLuminance,
   HUD,
   hexToRgb,
   isRedOrOrange,
   luminance,
   MACHADO_2009,
+  over,
   simulate,
-  visibleOnGround,
 } from "../src/hud/colors";
+import { SKY } from "../src/rehearsal/sky";
 import { ALERT_SHAPES, alertsFor, hudElements, LOW_MARGIN_MIN, steerPoint } from "../src/hud/model";
 import type { Manifest, Plan } from "../src/planner/types";
 
@@ -113,7 +116,7 @@ describe("HUD elements (G2)", () => {
 
 describe("HUD colors (G3)", () => {
   const colors = { white: hexToRgb(HUD.white), cyan: hexToRgb(HUD.cyan) };
-  const outline = hexToRgb(HUD.outline);
+  const plate = hexToRgb(HUD.plate);
   const kinds = Object.keys(MACHADO_2009) as Deficiency[];
 
   it("uses white and cyan only, never red or orange", () => {
@@ -127,21 +130,31 @@ describe("HUD colors (G3)", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 
-  it("keeps 3:1 against the outline and on any ground, with normal and deficient color vision", () => {
-    const grounds = Array.from({ length: 101 }, (_, i) => i / 100);
+  it("keeps 3:1 against its plate over any ground and the sky, with normal and deficient color vision", () => {
+    // the scene behind a plate: grey ground of every luminance from 0 to 1, the measured ground
+    // tone of the 3D view, and the two ends of the sky gradient
     const tone = manifest.ground_tone!;
     expect(tone.label).toBe("DERIVED");
-    for (const g of [tone.p01, tone.p50, tone.p99]) grounds.push(g);
+    const scenes = [...Array.from({ length: 101 }, (_, i) => i / 100), tone.p01, tone.p50, tone.p99]
+      .map(greyOfLuminance);
+    scenes.push(hexToRgb(SKY.zenith), hexToRgb(SKY.horizon));
+    expect(HUD.plateAlpha).toBeGreaterThan(0);
+    let checked = 0;
     for (const space of ["linear", "gamma"] as const) {
       for (const [name, c] of Object.entries(colors)) {
-        const seen = [c, ...kinds.map((k) => simulate(c, k, space))];
-        const ol = [outline, ...kinds.map((k) => simulate(outline, k, space))];
-        seen.forEach((s, i) => {
-          expect(contrast(luminance(s), luminance(ol[i])), `${name} ${space} ${i}`).toBeGreaterThanOrEqual(3);
-          for (const g of grounds) expect(visibleOnGround(s, ol[i], g), `${name} on ${g}`).toBe(true);
-        });
+        for (const scene of scenes) {
+          const behind = over(plate, scene, HUD.plateAlpha); // the plate as blended over the scene
+          const sims: [string, (v: typeof c) => typeof c][] = [["normal", (v) => v],
+            ...kinds.map((k) => [k, (v: typeof c) => simulate(v, k, space)] as [string, (v: typeof c) => typeof c])];
+          for (const [who, see] of sims) {
+            const ratio = contrast(luminance(see(c)), luminance(see(behind)));
+            expect(ratio, `${name} on ${scene.map((v) => v.toFixed(2))} (${who}, ${space})`).toBeGreaterThanOrEqual(3);
+            checked++;
+          }
+        }
       }
     }
+    expect(checked).toBeGreaterThan(1600);
   });
 
   it("matches the published matrices (Machado et al. 2009, severity 1.0)", () => {

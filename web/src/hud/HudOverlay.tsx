@@ -1,13 +1,12 @@
 // Written with AI assistance (Claude Code). See AI_USE.md.
-// Draws the HUD elements (hud/model.ts) on a 1920 x 1080 frame: white and cyan with dark
-// outlines, each element with its own shape, at most four, in the periphery.
+// Draws the HUD elements (hud/model.ts) on a 1920 x 1080 frame: white and cyan, each element on a
+// soft dark plate (styles: .hud-el) with its own shape, at most four, in the periphery.
 import type { XY } from "../core/eva/sim";
 import { HUD } from "./colors";
 import type { HudElement, Shape } from "./model";
 
 function Glyph({ shape, color, rotate = 0 }: { shape: Shape; color: string; rotate?: number }) {
-  const s = { fill: "none", stroke: color, strokeWidth: 6, strokeLinejoin: "round" as const, paintOrder: "stroke" };
-  const halo = { fill: "none", stroke: HUD.outline, strokeWidth: 14, strokeLinejoin: "round" as const };
+  const s = { fill: "none", stroke: color, strokeWidth: 6, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
   const path = (() => {
     switch (shape) {
       case "chevron":
@@ -33,7 +32,6 @@ function Glyph({ shape, color, rotate = 0 }: { shape: Shape; color: string; rota
   return (
     <svg className="hud-glyph" viewBox="-36 -36 72 72" width="72" height="72" aria-hidden="true">
       <g transform={`rotate(${rotate})`}>
-        <path d={path} {...halo} />
         <path d={path} {...s} />
       </g>
     </svg>
@@ -57,20 +55,19 @@ function MiniMap({ el }: { el: HudElement }) {
   return (
     <svg className="hud-minimap" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
       {(el.crumbs ?? []).map((c, i) => (
-        <circle key={i} cx={P(c).split(",")[0]} cy={P(c).split(",")[1]} r={3} fill={HUD.white} stroke={HUD.outline} strokeWidth={2} />
+        <circle key={i} cx={P(c).split(",")[0]} cy={P(c).split(",")[1]} r={3.5} fill={HUD.white} />
       ))}
-      <polyline points={home} fill="none" stroke={HUD.outline} strokeWidth={10} strokeLinejoin="round" />
-      <polyline points={home} fill="none" stroke={HUD.cyan} strokeWidth={5} strokeLinejoin="round" />
+      <polyline points={home} fill="none" stroke={HUD.cyan} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round" />
       {(el.pins ?? []).map((p, i) => {
         const [x, y] = P(p).split(",").map(Number);
         return (
           <path key={i} d={`M ${x} ${y - 12} L ${x + 7} ${y} L ${x} ${y + 12} L ${x - 7} ${y} Z`}
-            fill={HUD.white} stroke={HUD.outline} strokeWidth={3} />
+            fill={HUD.white} />
         );
       })}
       {el.ev1 && (() => {
         const [x, y] = P(el.ev1).split(",").map(Number);
-        return <rect x={x - 7} y={y - 7} width={14} height={14} fill={HUD.cyan} stroke={HUD.outline} strokeWidth={3} />;
+        return <rect x={x - 7} y={y - 7} width={14} height={14} fill={HUD.cyan} />;
       })()}
     </svg>
   );
@@ -89,23 +86,20 @@ function Tape({ heading, target }: { heading: number; target: number | null }) {
   const tx = target === null ? null : Math.min(W - 8, Math.max(8, x(target)));
   return (
     <svg className="hud-tape" viewBox={`0 0 ${W} 60`} width={W} height={60} aria-hidden="true">
-      {[HUD.outline, HUD.white].map((stroke, k) => (
-        <g key={k} stroke={stroke} strokeWidth={k === 0 ? 6 : 2.5} fill="none">
-          <line x1={0} x2={W} y1={44} y2={44} />
-          {ticks.map((d) => (
-            <line key={d} x1={x(d)} x2={x(d)} y1={44} y2={d % 15 === 0 ? 30 : 37} />
-          ))}
-          <path d={`M ${W / 2} 50 L ${W / 2 - 8} 58 L ${W / 2 + 8} 58 Z`} fill={stroke} />
-        </g>
-      ))}
+      <g stroke={HUD.white} strokeWidth={2.5} fill="none">
+        <line x1={0} x2={W} y1={44} y2={44} />
+        {ticks.map((d) => (
+          <line key={d} x1={x(d)} x2={x(d)} y1={44} y2={d % 15 === 0 ? 30 : 37} />
+        ))}
+        <path d={`M ${W / 2} 50 L ${W / 2 - 8} 58 L ${W / 2 + 8} 58 Z`} fill={HUD.white} />
+      </g>
       {ticks.filter((d) => d % 45 === 0).map((d) => (
-        <text key={`t${d}`} x={x(d)} y={22} textAnchor="middle" fontSize={22} fill={HUD.white}
-          stroke={HUD.outline} strokeWidth={5} paintOrder="stroke">
+        <text key={`t${d}`} x={x(d)} y={22} textAnchor="middle" fontSize={22} fontWeight={600} fill={HUD.white}>
           {names[d]}
         </text>
       ))}
       {tx !== null && (
-        <path d={`M ${tx} 46 L ${tx - 10} 30 L ${tx + 10} 30 Z`} fill={HUD.cyan} stroke={HUD.outline} strokeWidth={3} />
+        <path d={`M ${tx} 46 L ${tx - 10} 30 L ${tx + 10} 30 Z`} fill={HUD.cyan} />
       )}
     </svg>
   );

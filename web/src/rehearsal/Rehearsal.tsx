@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import LabelBadge from "../planner/LabelBadge";
+import LabelMark from "../planner/LabelMark";
 import type { Manifest, Plan } from "../planner/types";
 import {
   billboardPose,
@@ -18,6 +18,7 @@ import {
   routeLength,
   toLocal,
 } from "./geometry";
+import { SKY, skyCanvas } from "./sky";
 
 interface Props {
   manifest: Manifest;
@@ -98,6 +99,8 @@ export default function Rehearsal({ manifest, base, plan, follow, embedded = fal
   const [speed, setSpeed] = useState(5);
   const [playing, setPlaying] = useState(true);
   const [status, setStatus] = useState("Loading terrain…");
+  // set once the ground image has arrived, so screenshots and tests can wait for a textured ground
+  const [ground, setGround] = useState<"loading" | "loaded">("loading");
   const [billboards, setBillboards] = useState(0);
   const modeRef = useRef(mode);
   const speedRef = useRef(speed);
@@ -127,8 +130,10 @@ export default function Rehearsal({ manifest, base, plan, follow, embedded = fal
     el.appendChild(renderer.domElement);
     renderer.domElement.setAttribute("aria-hidden", "true");
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xc9a98a);
-    scene.fog = new THREE.Fog(0xc9a98a, 1500, 4000);
+    const sky = new THREE.CanvasTexture(skyCanvas());
+    sky.colorSpace = THREE.SRGBColorSpace;
+    scene.background = sky;
+    scene.fog = new THREE.Fog(new THREE.Color(SKY.horizon), 1500, 4000);
     scene.add(new THREE.HemisphereLight(0xfff4e6, 0x6b4f3a, 1.4));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-500, 800, -300);
@@ -160,7 +165,7 @@ export default function Rehearsal({ manifest, base, plan, follow, embedded = fal
         north: win.north + coarse.cell / 2 };
       grid = gFine;
       zRef = groundHeight(gFine, stage[0], stage[1]);
-      const tex = new THREE.TextureLoader().load(base + t.texture);
+      const tex = new THREE.TextureLoader().load(base + t.texture, () => setGround("loaded"));
       tex.colorSpace = THREE.SRGBColorSpace;
       const mat = new THREE.MeshLambertMaterial({ map: tex });
       const k = t.coarse_factor;
@@ -272,6 +277,7 @@ export default function Rehearsal({ manifest, base, plan, follow, embedded = fal
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", onResize);
       controls.dispose();
+      sky.dispose();
       renderer.dispose();
       el.removeChild(renderer.domElement);
     };
@@ -280,7 +286,7 @@ export default function Rehearsal({ manifest, base, plan, follow, embedded = fal
   if (embedded) {
     return (
       <div ref={host} className="rehearsal-canvas embedded" data-mode="follow" data-billboards={billboards}
-        data-status={status} aria-hidden="true" />
+        data-status={status} data-ground={ground} aria-hidden="true" />
     );
   }
   return (
@@ -293,20 +299,26 @@ export default function Rehearsal({ manifest, base, plan, follow, embedded = fal
           disabled={mode !== "ground"}>
           {playing ? "Pause walk" : "Resume walk"}
         </button>
-        <label>
+        <label data-nolabel="playback speed">
           Walking speed {speed}× <input type="range" min={1} max={30} value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))} aria-label="Walking speed multiplier" />
         </label>
       </div>
       <div ref={host} className="rehearsal-canvas" data-mode={mode} data-billboards={billboards}
-        data-status={status} />
-      <p className="note" role="status">
-        {status === "Ready"
-          ? `${billboards} Curiosity Navcam photos placed at their capture points (Courtesy NASA/JPL-Caltech). `
-          : `${status} `}
-        Eye height {eye} m <LabelBadge label={manifest.eye_height_m.label} source={manifest.eye_height_m.source} />.
-        Terrain <LabelBadge label={manifest.terrain.label} source="USGS 1 m DEM and 25 cm orthophoto" />,
-        levels of detail switch at {LOD_SWITCH_M} m ({lodLevel(0, LOD_SWITCH_M)} near, {lodLevel(1e9, LOD_SWITCH_M)} far).
+        data-status={status} data-ground={ground} />
+      <p className="note rehearsal-note" role="status">
+        <span data-nolabel="photo count">
+          {status === "Ready"
+            ? `${billboards} Curiosity Navcam photos placed at their capture points (Courtesy NASA/JPL-Caltech). `
+            : `${status} `}
+        </span>
+        <span data-label={manifest.eye_height_m.label}>
+          Eye height {eye} m <LabelMark label={manifest.eye_height_m.label} source={manifest.eye_height_m.source} />
+        </span>
+        . Terrain <LabelMark label={manifest.terrain.label} source="USGS 1 m DEM and 25 cm orthophoto" />,{" "}
+        <span data-nolabel="rendering setting">
+          levels of detail switch at {LOD_SWITCH_M} m ({lodLevel(0, LOD_SWITCH_M)} near, {lodLevel(1e9, LOD_SWITCH_M)} far).
+        </span>
       </p>
     </section>
   );

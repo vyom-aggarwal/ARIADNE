@@ -45,7 +45,8 @@ function Check({ c }: { c: ValidationCheck }) {
   const facts = resultFacts(c.result);
   const evidence = EVIDENCE[c.id] ?? "validation.json";
   return (
-    <li className={`check check-${c.status.replace(/\s+/g, "-")}`}>
+    <li className={`check check-${c.status.replace(/\s+/g, "-")}`}
+      {...(c.label ? { "data-label": c.label } : { "data-nolabel": `no result label (${c.status})` })}>
       <p className="check-head">
         <strong>{c.title}</strong>
         <span className={`status-chip ${s.cls}`}>
@@ -53,7 +54,7 @@ function Check({ c }: { c: ValidationCheck }) {
           <span className="check-status">{s.text}</span>
         </span>
       </p>
-      {c.label && <p className="unit">Label: {c.label}</p>}
+      {c.label && <p className="check-label" data-label-note={c.label}>Label: {c.label}</p>}
       {c.target && <p className="note">What it tests: {c.target}</p>}
       {c.reason && <p className="note">{c.reason}{c.phase ? ` (Phase ${c.phase})` : ""}</p>}
       {facts.length > 0 && (
@@ -98,7 +99,7 @@ export default function ValidationView({ site = "boxwork" }: { site?: string }) 
       {!v && !error && <p role="status">Loading the validation results…</p>}
       {v && (
         <>
-          <p className="note">
+          <p className="lede" data-nolabel="version and date">
             {v.note} Pipeline {v.pipeline_version}, written {v.generated_utc}.
           </p>
           <h3>Site notes</h3>

@@ -1,14 +1,20 @@
 // Written with AI assistance (Claude Code). See AI_USE.md.
-// The app shell: a slim mission bar (wordmark, site, scenario clock, Earth light-time, storm
-// replay, judge tour, project links), an icon rail for the surfaces, and the main canvas. A short
-// intro overlays the live map on the first visit; the judge tour walks the surfaces in eight steps.
+// The app shell: a slim mission bar (wordmark, site, scenario clock, Earth light-time, theme,
+// storm replay, judge tour, and the project links in one overflow menu), an icon rail for the
+// surfaces, the main canvas and a one-line footer. A short intro overlays the live map on the
+// first visit; the judge tour walks the surfaces in eight steps.
 import {
   ClipboardCheck,
+  Ellipsis,
+  ExternalLink,
   Info,
   Map as MapIcon,
+  Monitor,
+  Moon,
   PlayCircle,
   Printer,
   ScanEye,
+  Sun,
   Tablet,
   Zap,
 } from "lucide-react";
@@ -20,9 +26,10 @@ import { LIGHT_TIME_SOURCE, lightTimeAt, solClock } from "./core/lighttime";
 import { loadSite, useSite } from "./core/site";
 import { startReplay } from "./eva/replay";
 import { AI_USE_URL, CREDITS_URL, REPO_URL } from "./links";
-import LabelBadge from "./planner/LabelBadge";
+import LabelMark from "./planner/LabelMark";
 import Planner from "./planner/Planner";
 import type { Plan } from "./planner/types";
+import { type ThemePref, useTheme } from "./theme";
 import ValidationView from "./validation/ValidationView";
 
 const VisorHud = lazy(() => import("./hud/VisorHud"));
@@ -88,6 +95,66 @@ function EvaClock() {
   return null;
 }
 
+const THEMES: { id: ThemePref; name: string; Icon: typeof Sun }[] = [
+  { id: "system", name: "System theme", Icon: Monitor },
+  { id: "light", name: "Light theme", Icon: Sun },
+  { id: "dark", name: "Dark theme", Icon: Moon },
+];
+
+function ThemeSwitch() {
+  const [pref, setPref] = useTheme();
+  return (
+    <div className="segmented theme-switch" role="group" aria-label="Colour theme">
+      {THEMES.map(({ id, name, Icon }) => (
+        <button key={id} type="button" className="icon" aria-pressed={pref === id} aria-label={name} title={name}
+          onClick={() => setPref(id)}>
+          <Icon size={16} aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Source code, the SI disclosure and the credits, in one menu that opens on demand. */
+function ProjectLinks() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", away);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [open]);
+  return (
+    <nav className="project-links" aria-label="Project links" ref={box}>
+      <button type="button" className="icon quiet" aria-expanded={open} aria-controls="project-links-menu"
+        aria-label="Project links" title="Project links" onClick={() => setOpen((o) => !o)}>
+        <Ellipsis size={18} aria-hidden="true" />
+      </button>
+      <ul className="links-menu" id="project-links-menu" hidden={!open}>
+        <li>
+          <a href={REPO_URL}>Source code <ExternalLink size={14} aria-hidden="true" /></a>
+        </li>
+        <li>
+          <a href={AI_USE_URL}>How we use SI <ExternalLink size={14} aria-hidden="true" /></a>
+        </li>
+        <li>
+          <a href={CREDITS_URL}>Credits <ExternalLink size={14} aria-hidden="true" /></a>
+        </li>
+      </ul>
+    </nav>
+  );
+}
+
 function MissionBar({ onTab, onTour }: { onTab: (id: TabId) => void; onTour: () => void }) {
   const { site } = useSite();
   const eva = useEva();
@@ -97,57 +164,45 @@ function MissionBar({ onTab, onTour }: { onTab: (id: TabId) => void; onTour: () 
   const lt = eva.replay && site?.replay
     ? site.replay.light_time_min.value
     : Number.isFinite(start) ? lightTimeAt(new Date(start + eva.t * 60e3)) : null;
+  const clockSource = `${(plan?.scenario.start_note ?? "").replace(/^PLACEHOLDER:\s*/, "")}; advanced at the mean solar rate`;
+  const ltSource = eva.replay ? "JPL Horizons at the May 20, 2024 onset" : LIGHT_TIME_SOURCE;
   return (
     <header className="mission-bar">
       <div className="wordmark">
-        <Mark size={24} variant="glyph" className="wordmark-mark" />
+        <Mark size={22} variant="glyph" className="wordmark-mark" />
         <h1 className="wordmark-name">ARIADNE</h1>
-        <span className="tag">A thread home on Mars</span>
       </div>
       <div className="bar-meta">
-        <span className="optional">Gale crater · Mount Sharp boxwork</span>
+        <span className="site-name">{site?.manifest.title ?? "Mount Sharp boxwork, Gale crater"}</span>
         {clock && (
-          <span>
-            Sol <span className="num">{clock.sol}</span> · <span className="num">{clock.hhmm}</span> LTST{" "}
-            <LabelBadge label="PLACEHOLDER" source={`${plan?.scenario.start_note ?? ""}; advanced at the mean solar rate`} />
+          <span className="bar-fact" data-label="PLACEHOLDER" title={`PLACEHOLDER: ${clockSource}`}>
+            Sol <span className="num">{clock.sol}</span> · <span className="num">{clock.hhmm}</span> LTST
           </span>
         )}
         {lt !== null && (
-          <span>
-            Earth <span className="num">{lt.toFixed(1)}</span> light-min{" "}
-            <LabelBadge label="DERIVED" source={eva.replay ? "JPL Horizons at the May 20, 2024 onset" : LIGHT_TIME_SOURCE} />
+          <span className="bar-fact" data-label="DERIVED" title={`DERIVED: ${ltSource}`}>
+            Earth <span className="num">{lt.toFixed(1)}</span> light-min
           </span>
         )}
       </div>
       <div className="bar-actions">
+        <ThemeSwitch />
         {site?.replay && (
           <button
             type="button"
+            className="quiet"
             onClick={() => {
               onTab("hud");
               startReplay(site.replay!, getEva().preset);
             }}
           >
-            <Zap size={15} aria-hidden="true" /> Storm replay
+            <Zap size={16} aria-hidden="true" /> <span className="btn-text">Storm replay</span>
           </button>
         )}
-        <button type="button" onClick={onTour}>
-          <PlayCircle size={15} aria-hidden="true" /> Judge tour
+        <button type="button" className="quiet" onClick={onTour}>
+          <PlayCircle size={16} aria-hidden="true" /> <span className="btn-text">Judge tour</span>
         </button>
-        <nav aria-label="Project links">
-          <h2 className="visually-hidden">Project links</h2>
-          <ul className="links">
-            <li>
-              <a href={REPO_URL}>Source code</a>
-            </li>
-            <li>
-              <a href={AI_USE_URL}>How we use SI</a>
-            </li>
-            <li>
-              <a href={CREDITS_URL}>Credits</a>
-            </li>
-          </ul>
-        </nav>
+        <ProjectLinks />
       </div>
     </header>
   );
@@ -164,7 +219,7 @@ function Intro({ onTour, onClose }: { onTour: () => void; onClose: () => void })
       onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <div className="intro-card">
         <Mark size={56} className="intro-mark" />
-        <p className="kicker">NASA Space Apps 2026 · Interplanetary Survival Guide: Martian Map</p>
+        <p className="kicker" data-nolabel="title">NASA Space Apps 2026 · Interplanetary Survival Guide: Martian Map</p>
         <h2 id="intro-title">A thread home on Mars</h2>
         <p>
           ARIADNE plans, rehearses and guards a two-astronaut Marswalk through the boxwork ridges of
@@ -174,22 +229,22 @@ function Intro({ onTour, onClose }: { onTour: () => void; onClose: () => void })
         </p>
         {r && bal && (
           <ul className="intro-facts">
-            <li>
+            <li data-label="MODELED">
               <span className="num">{bal.totals.transects} transects</span>
-              in {Math.round(bal.totals.minutes)} min, Balanced route <LabelBadge label="MODELED" source="ariadne plan" />
+              in {Math.round(bal.totals.minutes)} min, Balanced route <LabelMark label="MODELED" source="ariadne plan" />
             </li>
-            <li>
+            <li data-label={r.rad_dose_uGy.label}>
               <span className="num">{r.rad_dose_uGy.value.toLocaleString("en-US")} µGy</span>
-              RAD, May 20, 2024 storm <LabelBadge label={r.rad_dose_uGy.label} source={`${r.rad_dose_uGy.meaning}. ${r.rad_dose_uGy.source}`} />
+              RAD, May 20, 2024 storm <LabelMark label={r.rad_dose_uGy.label} source={`${r.rad_dose_uGy.meaning}. ${r.rad_dose_uGy.source}`} />
             </li>
-            <li>
+            <li data-label={r.light_time_min.label}>
               <span className="num">{r.light_time_min.value.toFixed(1)} min</span>
-              to Earth at light speed <LabelBadge label={r.light_time_min.label} source={r.light_time_min.source} />
+              to Earth at light speed <LabelMark label={r.light_time_min.label} source={r.light_time_min.source} />
             </li>
           </ul>
         )}
         <div className="intro-actions">
-          <button ref={first} type="button" className="primary" onClick={onTour}>
+          <button ref={first} type="button" className="primary" onClick={onTour} data-nolabel="ui">
             <PlayCircle size={16} aria-hidden="true" /> Start the 3-minute judge tour
           </button>
           <button type="button" onClick={onClose}>
@@ -223,7 +278,7 @@ const TOUR: TourStep[] = [
 function Tour({ step, onStep, onClose }: { step: number; onStep: (n: number) => void; onClose: () => void }) {
   const s = TOUR[step];
   return (
-    <section className="tour" aria-label="Judge tour" aria-live="polite">
+    <section className="tour" aria-label="Judge tour" aria-live="polite" data-nolabel="story and step count">
       <p className="step">Judge tour · step {step + 1} of {TOUR.length}</p>
       <h2>{s.title}</h2>
       <p>{s.text}</p>
@@ -313,8 +368,8 @@ export default function App() {
         {tour !== null && <Tour step={tour} onStep={goStep} onClose={() => setTour(null)} />}
       </main>
       <footer className="footer">
-        <p title="Code licensed under Apache-2.0. Concept and plan generated with Claude (claude.ai); software written with Claude Code (see How we use SI). Curiosity photos courtesy NASA/JPL-Caltech. No NASA logos are used. The ARIADNE mark was drawn as SVG code by Claude Code (no image generator); no other images are AI-made. All plans are modeled on placeholder settings and are not mission guidance.">
-          Apache-2.0 · Concept and plan generated with Claude (claude.ai); software written with Claude Code · Curiosity photos courtesy NASA/JPL-Caltech · No NASA logos · Mark drawn as code by Claude Code; no other AI-made images · Plans are modeled on placeholder settings, not mission guidance
+        <p>
+          Data: NASA/JPL-Caltech, USGS, ESA · SI-assisted (Claude, Claude Code) · <a href={CREDITS_URL}>Credits</a>
         </p>
       </footer>
     </div>

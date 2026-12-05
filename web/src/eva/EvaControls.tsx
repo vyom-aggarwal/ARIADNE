@@ -3,7 +3,7 @@
 // speed and the manual storm alert. They drive the one state store, so every surface agrees.
 import { endTime } from "../core/eva/sim";
 import { setEva, useEva } from "../core/eva/store";
-import LabelBadge from "../planner/LabelBadge";
+import LabelMark from "../planner/LabelMark";
 import { type Plan, PRESET_TITLES } from "../planner/types";
 
 export function clock(min: number): string {
@@ -23,7 +23,7 @@ export default function EvaControls({ plans, idPrefix }: { plans: Record<string,
   const plan = plans[eva.preset];
   const end = plan ? endTime(plan) : 0;
   return (
-    <div className="eva-controls" role="group" aria-label="Simulated EVA">
+    <div className="eva-controls" role="group" aria-label="Simulated EVA" data-label="PLACEHOLDER">
       <label>
         Route{" "}
         <select value={eva.preset} onChange={(e) => setEva({ preset: e.target.value, t: Math.min(eva.t, endTime(plans[e.target.value])) })}>
@@ -34,7 +34,7 @@ export default function EvaControls({ plans, idPrefix }: { plans: Record<string,
           ))}
         </select>
       </label>
-      <button type="button" aria-pressed={eva.playing} onClick={() => setEva((s) => ({ playing: !s.playing, t: s.t >= end ? 0 : s.t }))}>
+      <button type="button" className="primary" aria-pressed={eva.playing} onClick={() => setEva((s) => ({ playing: !s.playing, t: s.t >= end ? 0 : s.t }))}>
         {eva.playing ? "Pause" : "Play"}
       </button>
       <label htmlFor={`${idPrefix}-time`}>
@@ -49,7 +49,7 @@ export default function EvaControls({ plans, idPrefix }: { plans: Record<string,
         value={eva.t}
         onChange={(e) => setEva({ t: Number(e.target.value) })}
       />
-      <label>
+      <label data-nolabel="playback speed">
         Speed{" "}
         <select value={eva.speed} onChange={(e) => setEva({ speed: Number(e.target.value) })}>
           {SPEEDS.map(([v, name]) => (
@@ -63,7 +63,7 @@ export default function EvaControls({ plans, idPrefix }: { plans: Record<string,
         {eva.storm ? "End storm alert" : "Simulate a storm alert"}
       </button>
       <span className="note">
-        Simulated from the plan <LabelBadge label="PLACEHOLDER" source="EVA simulated from the MODELED plan: walker positions, buddy lag and rover drives are not telemetry; the storm alert is manual until Phase 6 replays May 2024." />
+        Simulated from the plan <LabelMark label="PLACEHOLDER" source="EVA simulated from the MODELED plan: walker positions, buddy lag and rover drives are not telemetry; the storm alert is manual until Phase 6 replays May 2024." />
       </span>
     </div>
   );

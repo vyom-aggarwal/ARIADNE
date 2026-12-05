@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import LayerPanel from "../src/planner/LayerPanel";
-import RouteOptions from "../src/planner/RouteOptions";
+import RouteOptions, { ROWS } from "../src/planner/RouteOptions";
 import Timeline from "../src/planner/Timeline";
 import type { Manifest, Plan } from "../src/planner/types";
 
@@ -42,6 +42,11 @@ describe("layer panel (E6)", () => {
     const box = screen.getByRole("checkbox", { name: /Walkability, rover/ });
     fireEvent.click(box);
     expect(changes.at(-1)).toEqual(["walk_rover", { visible: true }]);
+    // the opacity slider sits in the layer's details, opened from the keyboard-reachable disclosure
+    const disclose = screen.getByRole("button", { name: /Details for Walkability, rover/ });
+    expect(disclose.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(disclose);
+    expect(disclose.getAttribute("aria-expanded")).toBe("true");
     const slider = screen.getByRole("slider", { name: /Opacity of Walkability, rover/ });
     fireEvent.change(slider, { target: { value: "40" } });
     expect(changes.at(-1)).toEqual(["walk_rover", { opacity: 0.4 }]);
@@ -56,16 +61,28 @@ describe("layer panel (E6)", () => {
 describe("route options (E7)", () => {
   it("shows the eight figures for each preset, each with its label", () => {
     render(<RouteOptions plans={plans} selected="balanced" onSelect={() => {}} />);
-    const table = screen.getByRole("region", { name: /route options/i });
-    const cards = within(table).getAllByRole("article");
-    expect(cards).toHaveLength(3); // one card per preset
-    for (const card of cards) {
-      const names = [...card.querySelectorAll("dt")].map((dt) => dt.textContent ?? "");
-      for (const m of ["Duration", "Distance", "Consumables used", "Least margin",
-        "Worst walk to the rover", "Relative dose", "Stations", "Science value"]) {
-        expect(names.some((n) => n.startsWith(m))).toBe(true);
+    const region = screen.getByRole("region", { name: /route options/i });
+    const table = within(region).getByRole("table");
+    const presets = ["safest", "balanced", "most_science"];
+    // one column per preset, one row per figure
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(1 + presets.length);
+    const names = within(table).getAllByRole("rowheader").map((th) => th.textContent ?? "");
+    for (const m of ["Duration", "Distance", "Consumables used", "Least margin",
+      "Worst walk to the rover", "Relative dose", "Stations", "Science value"]) {
+      expect(names.some((n) => n.startsWith(m))).toBe(true);
+    }
+    // the table carries the plans' shared label once, shown as "All values: ..."
+    const shared = region.getAttribute("data-label");
+    expect(region.querySelector(`[data-label-note="${shared}"]`)?.textContent).toContain(shared);
+    for (const p of presets) {
+      const cells = [...table.querySelectorAll(`td[data-preset="${p}"]`)];
+      expect(cells).toHaveLength(ROWS.length + 2);
+      ROWS.forEach((row, i) => expect(cells[i].textContent).toContain(row.value(plans[p].totals)));
+      // every figure has its plan's label: its own mark where it differs, otherwise the table's
+      for (const td of cells) {
+        const own = td.querySelector(".label-mark")?.getAttribute("data-label");
+        expect(own ?? td.closest("[data-label]")?.getAttribute("data-label")).toBe(plans[p].totals.label);
       }
-      card.querySelectorAll("dd").forEach((dd) => expect(dd.querySelector(".label-badge")).toBeTruthy());
     }
     expect(table.textContent).toContain(plans.balanced.totals.minutes.toFixed(0));
   });

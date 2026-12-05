@@ -6,7 +6,7 @@ import { AI_USE_URL, CREDITS_URL, REPO_URL } from "../links";
 
 export default function About() {
   return (
-    <section className="page" aria-labelledby="about-heading">
+    <section className="page about" aria-labelledby="about-heading" data-nolabel="prose, dates and citations">
       <h2 id="about-heading" className="page-title">About ARIADNE</h2>
       <div className="about-grid">
         <article className="panel" aria-labelledby="apollo-heading">
@@ -62,6 +62,18 @@ export default function About() {
             <a href={AI_USE_URL}>The full account <ExternalLink size={12} aria-hidden="true" /></a> ·{" "}
             <a href={REPO_URL}>Source code <ExternalLink size={12} aria-hidden="true" /></a>
           </p>
+        </article>
+        <article className="panel" aria-labelledby="terms-heading">
+          <h2 id="terms-heading">License and limits</h2>
+          <ul>
+            <li>Our code is licensed under Apache-2.0.</li>
+            <li>Curiosity photos are courtesy NASA/JPL-Caltech. No NASA logos are used.</li>
+            <li>
+              The ARIADNE mark was drawn as SVG code by Claude Code, with no image generator. No other images are
+              AI-made.
+            </li>
+            <li>All plans are modeled on placeholder settings and are not mission guidance.</li>
+          </ul>
         </article>
       </div>
     </section>
