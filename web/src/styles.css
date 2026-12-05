@@ -158,9 +158,10 @@ button:hover {
   background: var(--hover-strong);
 }
 
-/* a toggle that is on: a neutral wash and a text-coloured underline, never a colour fill */
+/* a toggle that is on: a light neutral wash (primary text stays above 10:1), a text-coloured
+   border and underline, and bold text; never a colour fill */
 button[aria-pressed="true"] {
-  background: var(--hover-strong);
+  background: var(--hover);
   border-color: var(--text-2);
   font-weight: 600;
 }

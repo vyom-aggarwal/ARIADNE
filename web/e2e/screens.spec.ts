@@ -74,6 +74,20 @@ for (const theme of THEMES.length ? THEMES : [null]) test.describe(`screenshots$
     });
   }
 
+  test("planner with walkability on, and the routes panel, at 1440 x 900", async ({ page }) => {
+    test.setTimeout(120_000);
+    mkdirSync(out, { recursive: true });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("./");
+    await expect(page.locator("[data-map-ready='true']")).toBeAttached({ timeout: 60_000 });
+    await page.getByRole("checkbox", { name: /Walkability, walker/ }).check();
+    await page.waitForLoadState("networkidle");
+    await page.mouse.move(1438, 898);
+    await page.waitForTimeout(1500);
+    await page.screenshot({ path: `${out}/1440x900-planner-walkability.png` });
+    await page.getByRole("region", { name: "Routes" }).screenshot({ path: `${out}/1440x900-routes.png` });
+  });
+
   test("storm replay mid-alert at 1440 x 900", async ({ page }) => {
     test.setTimeout(180_000);
     mkdirSync(out, { recursive: true });
