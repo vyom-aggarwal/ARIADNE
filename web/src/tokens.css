@@ -1,50 +1,34 @@
 /* Written with AI assistance (Claude Code). See AI_USE.md. */
-/* ARIADNE design tokens: one dark theme regardless of the system setting (the printed cuff card
-   stays black on white). Fonts are self-hosted latin subsets (woff2) so the offline tablet works:
-   Space Grotesk for the wordmark and headings, Inter for UI text, JetBrains Mono for numbers. */
+/* ARIADNE design tokens: a calm instrument. A dark and a light theme follow the system setting;
+   the mission bar's switch can pin one (html[data-theme], src/theme.ts). The Visor HUD and the
+   printed cuff card keep their own fixed styles. Fonts are self-hosted latin subsets (woff2) so
+   the offline tablet works: Inter for all UI text, Space Grotesk for the wordmark and page titles. */
 @import "@fontsource/space-grotesk/latin-700.css";
 @import "@fontsource/inter/latin-400.css";
 @import "@fontsource/inter/latin-600.css";
-@import "@fontsource/jetbrains-mono/latin-400.css";
-@import "@fontsource/jetbrains-mono/latin-600.css";
 
 :root {
-  color-scheme: dark;
-
-  /* surfaces */
-  --bg: #0a0e1a;
-  --bg-deep: #05070d;
-  --panel: rgba(15, 21, 38, 0.94);
-  --panel-solid: #0f1526;
-  --panel-raised: #141c33;
-  --border: rgba(140, 170, 255, 0.14);
-  --border-strong: rgba(140, 170, 255, 0.28);
-  --radius: 10px;
-  --radius-sm: 6px;
-
-  /* text: muted no darker than #7a88a6 keeps 4.5:1 on the panels */
-  --text: #e6ecf7;
-  --text-2: #9aa7c2;
-  --muted: #8a97b3;
-
-  /* one accent: the thread */
-  --accent: #3de0ff;
-  --accent-ink: #04121a;
-  --accent-soft: rgba(61, 224, 255, 0.14);
-  --modeled: #9b8cff;
-
-  /* planner-only status colors, always paired with an icon or text */
-  --caution: #ffc24a;
-  --danger: #ff5c8a;
-  --ok: #34d39a;
-
-  /* type */
+  /* type: one scale; 12 is the minimum, for captions and legends only */
   --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --fs-base: 14.5px;
-  --fs-small: 12.5px;
-  --fs-label: 11px;
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-24: 1.5rem;
+  --fs-32: 2rem;
+
+  /* spacing and shape */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --radius: 8px;
+  --measure: 72ch;
+  --shadow-float: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.2);
 
   /* motion */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -54,18 +38,86 @@
   /* shell */
   --bar-h: 52px;
   --rail-w: 64px;
-  --foot-h: 26px;
+  --foot-h: 32px;
+}
 
-  /* legacy names still used by a few components */
-  --link: var(--accent);
-  --focus: var(--accent);
-  --rule: var(--border);
-  --pressed: var(--accent);
-  --pressed-text: var(--accent-ink);
-  --margin-line: var(--accent);
-  --sun-line: var(--caution);
-  --station: var(--modeled);
-  --shadow: #7a88a6;
+/* dark (the default, and whenever the system or the switch asks for it) */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #12161f;
+  --surface: #181d28;
+  --raised: #1f2533;
+  --sunken: #12161f;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --map-bg: #0f1218;
+  /* text: 12.9:1, 8.0:1 and 5.1:1 (muted on raised) */
+  --text: #d4dae4;
+  --text-2: #a3adbf;
+  --muted: #8b95a7;
+  /* one accent: the selected route, the primary action, the active marker and focus */
+  --accent: #7fc8d6;
+  /* the primary button's fill: opaque (14% accent on --raised), so its contrast does not depend on
+     what is behind it; accent text on it is 6.0:1 */
+  --accent-tint: #2c3c4a;
+  --accent-wash: rgba(127, 200, 214, 0.08);
+  /* status, always with an icon or a word */
+  --ok: #5fb98e;
+  --caution: #d9a54a;
+  --danger: #e06c75;
+  /* neutral washes for hover and pressed states, and the scrim behind dialogs */
+  --hover: rgba(255, 255, 255, 0.05);
+  --hover-strong: rgba(255, 255, 255, 0.09);
+  --scrim: rgba(8, 10, 14, 0.6);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --raised: #ffffff;
+    --sunken: #edeff2;
+    --border: rgba(16, 24, 40, 0.1);
+    --border-strong: rgba(16, 24, 40, 0.2);
+    --map-bg: #dfe2e6;
+    --text: #1d2433;
+    --text-2: #4a5568;
+    --muted: #5d6b80;
+    --accent: #0e7490;
+    --accent-tint: #e7f1f4; /* opaque: 10% accent on white; accent text on it is 4.7:1 */
+    --accent-wash: rgba(14, 116, 144, 0.08);
+    --ok: #1e7a4e;
+    --caution: #8a5a00;
+    --danger: #b42332;
+    --hover: rgba(16, 24, 40, 0.05);
+    --hover-strong: rgba(16, 24, 40, 0.09);
+    --scrim: rgba(16, 24, 40, 0.35);
+  }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --sunken: #edeff2;
+  --border: rgba(16, 24, 40, 0.1);
+  --border-strong: rgba(16, 24, 40, 0.2);
+  --map-bg: #dfe2e6;
+  --text: #1d2433;
+  --text-2: #4a5568;
+  --muted: #5d6b80;
+  --accent: #0e7490;
+  --accent-tint: #e7f1f4; /* opaque: 10% accent on white; accent text on it is 4.7:1 */
+  --accent-wash: rgba(14, 116, 144, 0.08);
+  --ok: #1e7a4e;
+  --caution: #8a5a00;
+  --danger: #b42332;
+  --hover: rgba(16, 24, 40, 0.05);
+  --hover-strong: rgba(16, 24, 40, 0.09);
+  --scrim: rgba(16, 24, 40, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

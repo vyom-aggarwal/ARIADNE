@@ -38,7 +38,10 @@ describe("price of safety (E13)", () => {
     const p = priceOfSafety(plans)!;
     expect(line.textContent).toContain(p.valueGivenUp.toFixed(2));
     expect(line.textContent).toContain(p.marginGained.toFixed(1));
-    expect(line.querySelector(".label-badge")?.textContent).toBe("MODELED");
+    // labelled by the route options' shared label, which the table shows once
+    const box = line.closest("[data-label]");
+    expect(box?.getAttribute("data-label")).toBe("MODELED");
+    expect(box?.querySelector('[data-label-note="MODELED"]')?.textContent).toContain("MODELED");
   });
 
   it("says when Safest and Most science visit the same transects", () => {

@@ -31,8 +31,17 @@ from ariadne.package import timeline as T
 
 ORTHO_DATE = "2022-12-01 (USGS orthophoto mosaic v3)"
 DEM_DATE = "2022-11-09 (USGS DEM mosaic v3)"
-# Okabe-Ito colors, readable with common colour-vision deficiencies; legends carry text too.
-GO, CAUTION, NOGO = [0, 158, 115, 70], [230, 159, 0, 150], [213, 94, 0, 210]
+# Map palettes (UI comfort pass, 2026-12-04). Walkability shows only where you cannot go freely,
+# coded by lightness so it stays colour-blind safe: go is clear, caution a light warm veil, no-go
+# a dark scrim. Area fills stay at or under 60% alpha and analysis layers open at opacity 0.5.
+GO, CAUTION, NOGO = [0, 0, 0, 0], [250, 226, 190, 90], [16, 12, 10, 140]
+# Cividis (Nunez, Anderton and Renslow 2018, PLOS ONE 13(7):e0199239; values from matplotlib),
+# sampled at 0, 0.125, ..., 0.875 so the light end stops short of white and the strongest yellow.
+CIVIDIS = [[0, 34, 78], [26, 56, 111], [67, 78, 108], [97, 101, 111], [125, 124, 120],
+           [154, 147, 118], [187, 173, 109], [221, 200, 88]]  # fmt: skip
+RAMP_ALPHA = 153  # 60%
+RIDGE, HOLLOW = [245, 240, 230, 110], [20, 18, 16, 120]  # light versus dark
+ANALYSIS_OPACITY = 0.5
 USER_AGENT = "ariadne-pipeline (NASA Space Apps 2026 entry)"
 
 
@@ -112,7 +121,7 @@ def raster_layers(site_dir: Path, out: Path, cfg, derived_date: str, log) -> tup
              "description": "Go, caution or no-go from slope at the traveller's footprint "
              "scale, roughness, dark objects, the sand proxy and drop-offs (PLACEHOLDER "
              "thresholds; the worst cell of each 2 m block is shown).",
-             "default_visible": who == "walker", "opacity": 0.7}
+             "default_visible": False, "opacity": ANALYSIS_OPACITY}
         )  # fmt: skip
     oc, _, _ = read_raster(d / "overcautious_walker.tif", as_float=False)
     hatched = L.hatch(oc == 1, spacing=4, color=[240, 228, 66, 255], width=2)
@@ -131,31 +140,32 @@ def raster_layers(site_dir: Path, out: Path, cfg, derived_date: str, log) -> tup
     )  # fmt: skip
     for lid, fname, title, vmin, vmax, stops, unit, label, desc in (
         ("shielding", "shielding.tif", "Shielding index S", 0.8, 1.0,
-         [[8, 48, 107], [66, 146, 198], [247, 251, 255]], "S (1 = open sky)", "MODELED",
+         CIVIDIS, "S (1 = open sky)", "MODELED",
          "Zenith-weighted open-sky fraction, calibrated on one RAD measurement (Murray Buttes). "
          "Lower is better shielded. Information only: terrain blocks a few percent of the dose "
          "at most, so it is not counted as shelter; the rover is the shelter."),
         ("confidence", "confidence.tif", "Confidence", 0.4, 1.0,
-         [[84, 39, 143], [158, 154, 200], [242, 240, 247]], "0 to 1", "MODELED",
+         CIVIDIS, "0 to 1", "MODELED",
          "From the DEM source, distance to Curiosity's positions and model flags (seams, crop "
          "edge). PLACEHOLDER weights."),
     ):  # fmt: skip
         a, at, _ = read_raster(d / fname)
         a2 = block(a, 2)
-        png.write_png(out / "layers" / f"{lid}.png", L.colorize_ramp(a2, vmin, vmax, stops, 200))
+        rgba = L.colorize_ramp(a2, vmin, vmax, stops, RAMP_ALPHA)
+        png.write_png(out / "layers" / f"{lid}.png", rgba)
         entries.append(
             {"id": lid, "title": title, "file": f"layers/{lid}.png", "bounds_m": b2,
              "resolution_m": 2.0, "sources": ["usgs-gale-dem-1m", "mola-dem-463m"],
              "date": derived_date, "label": label, "group": "science" if lid == "shielding"
              else "uncertainty",
              "ramp": {"min": vmin, "max": vmax, "stops": stops, "unit": unit},
-             "legend": [{"color": stops[0] + [200], "label": f"{vmin} {unit}"},
-                        {"color": stops[-1] + [200], "label": f"{vmax} {unit}"}],
-             "description": desc, "default_visible": False, "opacity": 0.7}
+             "legend": [{"color": stops[0] + [RAMP_ALPHA], "label": f"{vmin} {unit}"},
+                        {"color": stops[-1] + [RAMP_ALPHA], "label": f"{vmax} {unit}"}],
+             "description": desc, "default_visible": False, "opacity": ANALYSIS_OPACITY}
         )  # fmt: skip
     rd, _, _ = read_raster(d / "ridges.tif", as_float=False)
-    rleg = [{"value": 1, "color": [204, 121, 167, 170], "label": "ridge"},
-            {"value": 2, "color": [86, 180, 233, 150], "label": "hollow"}]  # fmt: skip
+    rleg = [{"value": 1, "color": RIDGE, "label": "ridge"},
+            {"value": 2, "color": HOLLOW, "label": "hollow"}]  # fmt: skip
     r2 = block(rd.astype(np.int16), 2, "max")
     png.write_png(out / "layers" / "ridges.png", L.colorize_classes(r2, rleg))
     entries.append(
@@ -163,7 +173,7 @@ def raster_layers(site_dir: Path, out: Path, cfg, derived_date: str, log) -> tup
          "bounds_m": b2, "resolution_m": 2.0, "sources": ["usgs-gale-dem-1m"],
          "date": derived_date, "label": "MODELED", "legend": rleg, "group": "science",
          "description": "From TPI and local relief, PLACEHOLDER thresholds until the team's "
-         "labels tune them.", "default_visible": False, "opacity": 0.7}
+         "labels tune them.", "default_visible": False, "opacity": ANALYSIS_OPACITY}
     )  # fmt: skip
     plan_dir = site_dir / "plan"
     for lid, fname, title, desc in (
@@ -180,16 +190,17 @@ def raster_layers(site_dir: Path, out: Path, cfg, derived_date: str, log) -> tup
         if not (plan_dir / fname).exists():
             continue
         sm, st, _ = read_raster(plan_dir / fname)
-        stops = [[0, 109, 44], [161, 217, 155], [255, 255, 204]]
-        png.write_png(out / "layers" / f"{lid}.png", L.colorize_ramp(sm, 0.0, 20.0, stops, 190))
+        stops = CIVIDIS
+        rgba = L.colorize_ramp(sm, 0.0, 20.0, stops, RAMP_ALPHA)
+        png.write_png(out / "layers" / f"{lid}.png", rgba)
         entries.append(
             {"id": lid, "title": title, "file": f"layers/{lid}.png",
              "bounds_m": L.bounds(st, sm.shape), "resolution_m": float(abs(st.a)),
              "sources": ["usgs-gale-dem-1m"], "date": derived_date, "label": "MODELED",
              "group": "safety", "ramp": {"min": 0, "max": 20, "stops": stops, "unit": "minutes"},
-             "legend": [{"color": stops[0] + [190], "label": "0 minutes"},
-                        {"color": stops[-1] + [190], "label": "20 minutes or more"}],
-             "description": desc, "default_visible": False, "opacity": 0.7}
+             "legend": [{"color": stops[0] + [RAMP_ALPHA], "label": "0 minutes"},
+                        {"color": stops[-1] + [RAMP_ALPHA], "label": "20 minutes or more"}],
+             "description": desc, "default_visible": False, "opacity": ANALYSIS_OPACITY}
         )  # fmt: skip
     log(f"  {len(entries)} raster layers written")
     return entries, {"site_transform": t, "dem": dem}

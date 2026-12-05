@@ -2,7 +2,7 @@
  "site": "boxwork",
  "title": "Mount Sharp boxwork, Gale crater",
  "pipeline_version": "0.0.0",
- "packaged_utc": "2026-11-15T21:50:01+00:00",
+ "packaged_utc": "2026-12-05T02:54:06+00:00",
  "crs": "Equirectangular metres on the 3,396,190 m Mars sphere (east, north)",
  "bounds_m": [
   8141605.492786024,
@@ -92,37 +92,37 @@
      "value": 0,
      "color": [
       0,
-      158,
-      115,
-      70
+      0,
+      0,
+      0
      ],
      "label": "go (slope up to 15\u00b0)"
     },
     {
      "value": 1,
      "color": [
-      230,
-      159,
-      0,
-      150
+      250,
+      226,
+      190,
+      90
      ],
      "label": "caution (15 to 25\u00b0)"
     },
     {
      "value": 2,
      "color": [
-      213,
-      94,
-      0,
-      210
+      16,
+      12,
+      10,
+      140
      ],
      "label": "no-go (above 25\u00b0 or other hazard)"
     }
    ],
    "group": "safety",
    "description": "Go, caution or no-go from slope at the traveller's footprint scale, roughness, dark objects, the sand proxy and drop-offs (PLACEHOLDER thresholds; the worst cell of each 2 m block is shown).",
-   "default_visible": true,
-   "opacity": 0.7,
+   "default_visible": false,
+   "opacity": 0.5,
    "kind": "raster"
   },
   {
@@ -148,29 +148,29 @@
      "value": 0,
      "color": [
       0,
-      158,
-      115,
-      70
+      0,
+      0,
+      0
      ],
      "label": "go (slope up to 12\u00b0)"
     },
     {
      "value": 1,
      "color": [
-      230,
-      159,
-      0,
-      150
+      250,
+      226,
+      190,
+      90
      ],
      "label": "caution (12 to 20\u00b0)"
     },
     {
      "value": 2,
      "color": [
-      213,
-      94,
-      0,
-      210
+      16,
+      12,
+      10,
+      140
      ],
      "label": "no-go (above 20\u00b0 or other hazard)"
     }
@@ -178,7 +178,7 @@
    "group": "safety",
    "description": "Go, caution or no-go from slope at the traveller's footprint scale, roughness, dark objects, the sand proxy and drop-offs (PLACEHOLDER thresholds; the worst cell of each 2 m block is shown).",
    "default_visible": false,
-   "opacity": 0.7,
+   "opacity": 0.5,
    "kind": "raster"
   },
   {
@@ -239,19 +239,44 @@
     "max": 1.0,
     "stops": [
      [
-      8,
-      48,
-      107
+      0,
+      34,
+      78
      ],
      [
-      66,
-      146,
-      198
+      26,
+      56,
+      111
      ],
      [
-      247,
-      251,
-      255
+      67,
+      78,
+      108
+     ],
+     [
+      97,
+      101,
+      111
+     ],
+     [
+      125,
+      124,
+      120
+     ],
+     [
+      154,
+      147,
+      118
+     ],
+     [
+      187,
+      173,
+      109
+     ],
+     [
+      221,
+      200,
+      88
      ]
     ],
     "unit": "S (1 = open sky)"
@@ -259,26 +284,26 @@
    "legend": [
     {
      "color": [
-      8,
-      48,
-      107,
-      200
+      0,
+      34,
+      78,
+      153
      ],
      "label": "0.8 S (1 = open sky)"
     },
     {
      "color": [
-      247,
-      251,
-      255,
-      200
+      221,
+      200,
+      88,
+      153
      ],
      "label": "1.0 S (1 = open sky)"
     }
    ],
    "description": "Zenith-weighted open-sky fraction, calibrated on one RAD measurement (Murray Buttes). Lower is better shielded. Information only: terrain blocks a few percent of the dose at most, so it is not counted as shelter; the rover is the shelter.",
    "default_visible": false,
-   "opacity": 0.7,
+   "opacity": 0.5,
    "kind": "raster"
   },
   {
@@ -304,19 +329,44 @@
     "max": 1.0,
     "stops": [
      [
-      84,
-      39,
-      143
+      0,
+      34,
+      78
      ],
      [
-      158,
+      26,
+      56,
+      111
+     ],
+     [
+      67,
+      78,
+      108
+     ],
+     [
+      97,
+      101,
+      111
+     ],
+     [
+      125,
+      124,
+      120
+     ],
+     [
       154,
-      200
+      147,
+      118
      ],
      [
-      242,
-      240,
-      247
+      187,
+      173,
+      109
+     ],
+     [
+      221,
+      200,
+      88
      ]
     ],
     "unit": "0 to 1"
@@ -324,26 +374,26 @@
    "legend": [
     {
      "color": [
-      84,
-      39,
-      143,
-      200
+      0,
+      34,
+      78,
+      153
      ],
      "label": "0.4 0 to 1"
     },
     {
      "color": [
-      242,
-      240,
-      247,
-      200
+      221,
+      200,
+      88,
+      153
      ],
      "label": "1.0 0 to 1"
     }
    ],
    "description": "From the DEM source, distance to Curiosity's positions and model flags (seams, crop edge). PLACEHOLDER weights.",
    "default_visible": false,
-   "opacity": 0.7,
+   "opacity": 0.5,
    "kind": "raster"
   },
   {
@@ -366,20 +416,20 @@
     {
      "value": 1,
      "color": [
-      204,
-      121,
-      167,
-      170
+      245,
+      240,
+      230,
+      110
      ],
      "label": "ridge"
     },
     {
      "value": 2,
      "color": [
-      86,
-      180,
-      233,
-      150
+      20,
+      18,
+      16,
+      120
      ],
      "label": "hollow"
     }
@@ -387,7 +437,7 @@
    "group": "science",
    "description": "From TPI and local relief, PLACEHOLDER thresholds until the team's labels tune them.",
    "default_visible": false,
-   "opacity": 0.7,
+   "opacity": 0.5,
    "kind": "raster"
   },
   {
@@ -413,18 +463,43 @@
     "stops": [
      [
       0,
-      109,
-      44
+      34,
+      78
      ],
      [
-      161,
-      217,
-      155
+      26,
+      56,
+      111
      ],
      [
-      255,
-      255,
-      204
+      67,
+      78,
+      108
+     ],
+     [
+      97,
+      101,
+      111
+     ],
+     [
+      125,
+      124,
+      120
+     ],
+     [
+      154,
+      147,
+      118
+     ],
+     [
+      187,
+      173,
+      109
+     ],
+     [
+      221,
+      200,
+      88
      ]
     ],
     "unit": "minutes"
@@ -433,25 +508,25 @@
     {
      "color": [
       0,
-      109,
-      44,
-      190
+      34,
+      78,
+      153
      ],
      "label": "0 minutes"
     },
     {
      "color": [
-      255,
-      255,
-      204,
-      190
+      221,
+      200,
+      88,
+      153
      ],
      "label": "20 minutes or more"
     }
    ],
    "description": "Walking time on the walker model (PLACEHOLDER suit settings) to the rover parked at the staging point. The rover is the shelter; the plans follow it across its relay sites.",
    "default_visible": false,
-   "opacity": 0.7,
+   "opacity": 0.5,
    "kind": "raster"
   },
   {
@@ -477,18 +552,43 @@
     "stops": [
      [
       0,
-      109,
-      44
+      34,
+      78
      ],
      [
-      161,
-      217,
-      155
+      26,
+      56,
+      111
      ],
      [
-      255,
-      255,
-      204
+      67,
+      78,
+      108
+     ],
+     [
+      97,
+      101,
+      111
+     ],
+     [
+      125,
+      124,
+      120
+     ],
+     [
+      154,
+      147,
+      118
+     ],
+     [
+      187,
+      173,
+      109
+     ],
+     [
+      221,
+      200,
+      88
      ]
     ],
     "unit": "minutes"
@@ -497,25 +597,25 @@
     {
      "color": [
       0,
-      109,
-      44,
-      190
+      34,
+      78,
+      153
      ],
      "label": "0 minutes"
     },
     {
      "color": [
-      255,
-      255,
-      204,
-      190
+      221,
+      200,
+      88,
+      153
      ],
      "label": "20 minutes or more"
     }
    ],
    "description": "Walking time to the nearest place the rover can park on its relay schedule (the staging point or a relay site): the outer limit of where any plan can go under a shelter limit.",
    "default_visible": false,
-   "opacity": 0.7,
+   "opacity": 0.5,
    "kind": "raster"
   },
   {

@@ -28,6 +28,7 @@ export interface Layer {
   default_visible: boolean;
   opacity: number;
   pattern?: string;
+  ramp?: { min: number; max: number; stops: number[][]; unit: string };
 }
 
 export interface Totals {

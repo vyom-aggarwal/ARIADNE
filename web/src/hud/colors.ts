@@ -1,5 +1,5 @@
 // Written with AI assistance (Claude Code). See AI_USE.md.
-// HUD colors (PROMPT.md section 6): white and cyan with dark outlines, never red or orange, and
+// HUD colors (PROMPT.md section 6): white and cyan on soft dark plates, never red or orange, and
 // the checks behind that rule: WCAG relative luminance and contrast, and color vision deficiency
 // simulated with Machado, Oliveira and Fernandes 2009 (IEEE TVCG 15(6):1291-1298), severity 1.0
 // matrices as published on the authors' page (docs/SOURCES_LOG.md, machado-2009-cvd).
@@ -7,7 +7,9 @@
 export const HUD = {
   white: "#ffffff",
   cyan: "#7df9ff",
-  outline: "#05080b",
+  /** the backdrop plate behind each element, drawn at plateAlpha over the scene */
+  plate: "#0a0c10",
+  plateAlpha: 0.55,
 } as const;
 
 export type HudColor = "white" | "cyan";
@@ -86,8 +88,20 @@ export function isRedOrOrange(rgb: RGB): boolean {
   return sat > 0.15 && (hue >= 340 || hue <= 50);
 }
 
-/** A symbol drawn in `symbol` with a `outline` halo stays visible on ground of luminance g when
- * either the symbol or its outline contrasts at least `min` with the ground. */
-export function visibleOnGround(symbol: RGB, outline: RGB, groundLum: number, min = 3): boolean {
-  return Math.max(contrast(luminance(symbol), groundLum), contrast(luminance(outline), groundLum)) >= min;
+/** `fg` at opacity `alpha` over `bg`, blended in sRGB as browsers draw it. */
+export function over(fg: RGB, bg: RGB, alpha: number): RGB {
+  return fg.map((v, i) => alpha * v + (1 - alpha) * bg[i]) as RGB;
+}
+
+/** A grey of WCAG relative luminance `lum`. */
+export function greyOfLuminance(lum: number): RGB {
+  const v = linearToSrgb(lum);
+  return [v, v, v];
+}
+
+/** A symbol on its plate stays readable over a scene colour when it contrasts at least `min` with
+ * the plate as blended over that colour. */
+export function visibleOnPlate(symbol: RGB, scene: RGB, min = 3): boolean {
+  const plate = over(hexToRgb(HUD.plate), scene, HUD.plateAlpha);
+  return contrast(luminance(symbol), luminance(plate)) >= min;
 }

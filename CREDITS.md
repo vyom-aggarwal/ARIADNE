@@ -39,7 +39,8 @@ Sources move here, with their credit lines, when the pipeline first uses them. W
 | Stereo DTM resolution of 10 to 20 image pixels (USGS products at the finer end); blocky DTMs overstate slopes; vertical discontinuities in the Gale HiRISE mosaic | The slope scale (r_eff = 2.5 m) and the seam map | Kirk, R. L. et al. (2021), Further adventures in Mars DTM quality: smoothing errors, sharpening details, ISPRS Archives XLIII-B3-2021, 659–666, https://doi.org/10.5194/isprs-archives-XLIII-B3-2021-659-2021 | CC BY 4.0; values cited |
 | Cost of walking against gradient, Cw(i) polynomial and Table 2 means | The walker model's slope dependence (pace and metabolic rate) | Minetti, A. E., Moia, C., Roi, G. S., Susta, D. and Ferretti, G. (2002), Energy cost of walking and running at extreme uphill and downhill slopes, J Appl Physiol 93:1039–1046, https://doi.org/10.1152/japplphysiol.01177.2001 | Values cited, no text reused |
 | Tested ranges (speed, grade, gravity, suit pressure), the form of the predictive equation, 82 kg subject mass | EXTRAPOLATED flags and the suit profile | Norcross, J. R. et al. (2010), NASA/TP-2010-216125, https://ntrs.nasa.gov/citations/20110003409 | NASA technical publication; values cited |
-| Color vision deficiency simulation matrices (protan, deutan, tritan; severity 1.0) | The HUD colorblind check (test G3) | Machado, G. M., Oliveira, M. M. and Fernandes, L. A. F. (2009), A Physiologically-based Model for Simulation of Color Vision Deficiency, IEEE TVCG 15(6):1291-1298, https://doi.org/10.1109/TVCG.2009.113; matrices from the authors' page, https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html | Published numbers cited; no license stated on the page |
+| Color vision deficiency simulation matrices (protan, deutan, tritan; severity 1.0) | The HUD colorblind check (test G3) and the map palette check | Machado, G. M., Oliveira, M. M. and Fernandes, L. A. F. (2009), A Physiologically-based Model for Simulation of Color Vision Deficiency, IEEE TVCG 15(6):1291-1298, https://doi.org/10.1109/TVCG.2009.113; matrices from the authors' page, https://www.inf.ufrgs.br/~oliveira/pubs_files/CVD_Simulation/CVD_Simulation.html | Published numbers cited; no license stated on the page |
+| Cividis colour map (8 of its steps, from 0 to 0.875) | The shielding, confidence and minutes-to-the-rover map layers (UI comfort pass) | Nuñez, J. R., Anderton, C. R. and Renslow, R. S. (2018), Optimizing colormaps with consideration for color vision deficiency to enable accurate interpretation of scientific data, PLOS ONE 13(7):e0199239, https://doi.org/10.1371/journal.pone.0199239; values from matplotlib's `_cm_listed.py`, https://github.com/matplotlib/matplotlib/blob/main/lib/matplotlib/_cm_listed.py | Paper CC BY 4.0; matplotlib under its BSD-style license (PSF-based), https://matplotlib.org/stable/project/license.html |
 | Relative luminance and contrast ratio formulas | The HUD and accessibility checks | W3C, Web Content Accessibility Guidelines (WCAG) 2.1, https://www.w3.org/TR/WCAG21/ | Formulas cited (W3C Document License) |
 | Dose an astronaut beside Curiosity would have received in the May 20, 2024 storm (8,100 µGy), the X12 estimate and the "tens of minutes" arrival | The storm replay | JPL news release 2024-080 (June 10, 2024), https://www.jpl.nasa.gov/news/nasa-watches-mars-light-up-during-epic-solar-storm/ | Values cited; NASA/JPL public information |
 | May 2024 CMEs, SEP events and notifications | The storm replay's space-weather snapshot | NASA CCMC DONKI, through https://api.nasa.gov/DONKI/ ; DONKI holds preliminary NASA research products | NASA public data; values cited |
@@ -68,7 +69,7 @@ Curiosity Navcam frames shown as 3D billboards in the Habitat Planner (web/publi
 
 | Item | Source | Use |
 | --- | --- | --- |
-| Space-interface design patterns (dark canvases, hairline panels, small uppercase labels with monospace readouts, one glowing accent, floating panels, icon rails) | Dribbble, "Space UI" tag, https://dribbble.com/tags/space-ui | Inspiration only, studied on 2026-11-15; no layouts, images, icons or fonts were copied from it |
+| Space-interface design patterns (dark canvases, hairline panels, small uppercase labels with monospace readouts, one glowing accent, floating panels, icon rails) | Dribbble, "Space UI" tag, https://dribbble.com/tags/space-ui | Inspiration only, studied on 2026-11-15; no layouts, images, icons or fonts were copied from it. The UI comfort pass (2026-12-04) dropped the glow, the monospace readouts and most uppercase labels |
 
 ## Text
 
@@ -106,9 +107,8 @@ Exact versions are in `web/package-lock.json`. `npm run licenses` checks every p
 | --- | --- | --- | --- |
 | React and React DOM | User interface | MIT | https://react.dev |
 | lucide-react | Interface icons (the rail, buttons and status chips) | ISC | https://lucide.dev |
-| @fontsource/space-grotesk | Space Grotesk, the wordmark and heading font, self-hosted (latin woff2) | OFL-1.1 | https://fontsource.org/fonts/space-grotesk |
-| @fontsource/inter | Inter, the interface font, self-hosted (latin woff2) | OFL-1.1 | https://fontsource.org/fonts/inter |
-| @fontsource/jetbrains-mono | JetBrains Mono, for numbers with tabular figures, self-hosted (latin woff2) | OFL-1.1 | https://fontsource.org/fonts/jetbrains-mono |
+| @fontsource/space-grotesk | Space Grotesk, for the wordmark and page titles only (weight 700), self-hosted (latin woff2) | OFL-1.1 | https://fontsource.org/fonts/space-grotesk |
+| @fontsource/inter | Inter, for all interface text, numbers (tabular figures) and the Visor HUD (weights 400 and 600), self-hosted (latin woff2) | OFL-1.1 | https://fontsource.org/fonts/inter |
 | Vite and @vitejs/plugin-react | Build and dev server | MIT | https://vite.dev |
 | TypeScript | Type checking | Apache-2.0 | https://www.typescriptlang.org |
 | Vitest | Unit tests | MIT | https://vitest.dev |

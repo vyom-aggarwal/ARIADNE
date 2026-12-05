@@ -1,6 +1,6 @@
 # ARIADNE progress
 
-Last updated: 2026-11-15 UTC (Phase 6 storm replay done; submission assets in progress; ridge map not validated, no labels; pipeline runs under WSL).
+Last updated: 2026-12-04 UTC (UI comfort pass built on branch `ui-comfort` as a draft PR, not merged: main and the judges' site are unchanged while judging runs; the submitted state is tagged `space-apps-2026-submission`).
 
 ## Status
 
@@ -19,6 +19,7 @@ Last updated: 2026-11-15 UTC (Phase 6 storm replay done; submission assets in pr
 | 7 Validation tab | Built with Phase 4c (renders validation.json with site notes) |
 | 8 Site 2 generator | Not built (final-sprint decision): Murray Buttes is the second site the same pipeline built; the frontier site is future work |
 | 9 Submission | Done 2026-11-15 (CI run 43767617748 green; Pages deploy 43767821489 serves the replay; the team submits): docs/SUBMISSION.md for every 2026 form field, AI_USE.md split into team decisions and AI work, README, VIDEO_SCRIPT.md with English subtitles, SLIDES.md (seven slides), Playwright footage (`make footage`) |
+| UI comfort pass | Built 2026-12-04 on branch `ui-comfort` (draft PR; the team decides when it ships): calmer dark and light themes, larger type, label marks once per panel, quiet map palettes, a darker 3D sky and plated visor; a new comfort test and label audit pass with every earlier test (see below) |
 
 ## Human decisions (2026-11-08)
 
@@ -633,9 +634,33 @@ Scoped by the final-sprint decision to what the replay needs; weather (REMS) and
 - **Footage:** `make footage` records five 1280 × 720 clips and stills (planner, rehearsal, visor, storm replay, tablet and card; about 16 MB) into `footage/`, which is not committed.
 - **Second site:** Phase 8 (a generator for a new site) was not built, by the final-sprint decision. The second site is Murray Buttes, built by the same pipeline for the shielding calibration and the held-out walkability check.
 
+## UI comfort pass (2026-12-04, branch `ui-comfort`)
+
+The team asked for the app to be easier on the eyes and cleaner, with styling and layout only, after judging had begun. Main deploys to the link the judges use, so the work is on branch `ui-comfort` as a draft pull request; nothing is pushed or merged to main.
+
+- **Submission recorded:** tag `space-apps-2026-submission` on `6eb65ee`, the last push before the deadline, pushed to GitHub. Checked first in `.github/workflows/`: CI runs on pushes to main, pull requests and manual dispatch, and the deploy runs only after a successful CI run of a push to main, so neither a tag push nor this branch's pull request deploys.
+- **What changed** (no data, number, label value, check, threshold or claim):
+  - Themes in `web/src/tokens.css`: dark and light, following the system setting, with a System, Light and Dark switch in the mission bar (remembered in localStorage inside try/catch). One muted accent (dark #7FC8D6, light #0E7490) only for the selected route, the primary action, the active navigation marker and focus; softened status colours always paired with an icon or a word; no glow, gradient or texture outside the ARIADNE mark; one soft shadow on floating panels.
+  - Type: Inter for all interface text (tabular figures on numbers only), Space Grotesk for the wordmark and page titles; JetBrains Mono dropped (CREDITS.md updated). Scale 12, 14, 16, 20, 24 and 32 px; sentence case with one tier of small section labels; reading text at most 72ch.
+  - Labels: drawn once per panel or column ("All values: MODELED"), with exceptions marked by small shapes (filled dot measured, half dot derived, ring modeled, dashed ring placeholder) in the muted text colour, each with an accessible name and a tooltip; a one-line legend in each panel. At most 9 marks show on any surface (was 39 on the planner).
+  - Shell: the mission bar holds the wordmark, site, sol and local time, Earth light time, the theme switch, Storm replay and Judge tour; the project links moved into one menu. The footer is one short line that keeps "SI-assisted" visible and links to the credits; the About tab gained a "License and limits" panel with the text the old footer carried.
+  - Planner: the map is the hero. Imagery, Curiosity's path, the route, stations, relay sites and the hatched over-cautious cells show by default; every other analysis layer is off and only one shows at a time; layer rows are one line with details in a disclosure; the legend, scale bar and north arrow are docked together; routes are a comparison table (metrics as rows, presets as columns, the selected column tinted), with the price of safety in one sentence. The first view now fits the selected route and its relay sites into the part of the map the panels leave open (before, half the route sat under the Timeline and Routes panels).
+  - Map palettes (`pipeline/ariadne/package/run.py`, boxwork re-packaged): walkability shows only where you cannot go (go clear, caution a light warm tone at alpha 90, no-go a dark scrim at alpha 140); shielding, confidence and both minutes layers use 8 cividis steps from 0 to 0.875, so the light end stops short of white; ridges and hollows are light against dark; area fills at most 60% alpha and default layer opacity 0.5; the route is a 3 px accent core on a 1.5 px dark casing; stations are dark discs with light numbers; relay sites are hollow light diamonds with labels on dark plates.
+  - 3D and visor: a darker, duller dusty sky (zenith #847060, horizon #998574) with matching fog; visor text in Inter semibold on soft plates (rgba(10, 12, 16, 0.55)); the four-element rule, shapes and colours unchanged.
+  - Tablet calmer (fewer borders, 64 px controls kept); cuff card previewed at most 900 px wide on a paper tone, printing black on white on one page; Validation and About at 16 px in 72ch columns, the failed check still framed in red with its word and icon. At 390 px the planner's panels become bottom sheets.
+- **Checks recomputed by updating their inputs, never their thresholds:** the visor's colour-blind and contrast check now measures each symbol against its plate over every ground grey, the packaged ground percentiles and the new sky (more than 1,600 checks, Machado et al. 2009 matrices); a new palette test checks every map layer's legend and PNGs (alpha, ramp order under each vision type, class separation, walkability order, the route at 3:1 or better against every layer).
+- **New tests:**
+  - `e2e/comfort.spec.ts`, every surface in both themes at 1440 × 900: visible text 12 px or more and on the scale; no text-shadow, coloured box-shadow or CSS gradient; dark-theme primary text between 10:1 and 14:1; axe (WCAG 2.1 A and AA) on every surface; at most 15 label marks; the visor's plates never overlap; with canvases masked, OKLCH chroma above 0.12 on at most 1.5% of the screen (measured 0.05% to 1.21%); each map layer, proven drawn, keeps such pixels to at most 15% of the map (measured at most 1.85%, the fracture lines). The visor frame and the printed card keep their own fixed styles and are left out of the type checks, and nothing else is.
+  - The label audit (`tests/support/labelAudit.ts`): there was no automated audit before; one now runs in Vitest and in Chromium on every surface with its disclosures open, every map layer and preset, the storm replay mid-alert and the intro. Every visible number needs a label shown to the reader on it or on its container, or an exemption with a reason. Negative tests plant a bare number and a label that is not shown, and both must fail.
+- **What the checks caught:** pressed toggles at 9.2:1 in the dark theme (now a lighter wash, 10.5:1); the light theme's primary button at 4.19:1 where its translucent tint sat on the page background (now opaque, 4.7:1); and, from looking at every screenshot, the route under the panels, relay labels of about 10 px, and the visor's alert plate running under the centre plate.
+- **Tests:** 123 Vitest tests (19 files), tsc and the license check (196 packages) pass; the pipeline's 344 tests and ruff pass under WSL; guardrails (headers, secrets, trailers) pass. In Chromium the full run passed 40 tests with 2 failures, both fixed and re-run green (the light primary button contrast and the Tab test, see above), plus the comfort test (17, now with axe) and the label audit (3).
+- **First map** (judge tour, 1366 × 768): on this machine today the branch took 2.75, 2.92, 2.78, 3.45 and 3.23 s, and main, built and measured the same way the same day, 3.18, 3.12 and 3.48 s; at 4× CPU slowdown the branch made the 5 s budget in two of six runs (3.3 and 4.0 s), main in none of three. The 3 s target is not met reliably today by either build (Phases 4 and 5 measured 2.0 to 2.4 s on this machine in November); the branch does not make it slower.
+- **Not done:** Murray Buttes cannot be packaged: it has no plan (`plan/c_home.tif` is missing; it was never a web site), so `make package SITE=murray-buttes` stops, as on main, and only the boxwork was re-packaged. The UI work went into two commits (shell, planner, 3D, HUD, tablet, card, Validation and About together) rather than one per surface, because the stylesheet was rewritten in one pass and renaming the label badge touched every component.
+- **Screenshots:** `docs/ui/before/` (main at `c360e1d`, which had only the dark theme), `docs/ui/after/dark/` and `docs/ui/after/light/` (every surface at 1440 × 900, 1366 × 768 and 390 × 844, plus the planner with walkability on, the routes panel and the storm replay mid-alert), and `docs/ui/compare.png`.
+
 ## Next steps
 
-1. Submission (tonight): the team fills the project form from docs/SUBMISSION.md, records or assembles the 30-second video from the Playwright footage and docs/VIDEO_SCRIPT.md, and submits before 11:59 p.m. local time.
+1. The team decides whether and when to merge the draft pull request from `ui-comfort` (after judging: merging deploys it to the judges' link). The submission itself is recorded by the tag `space-apps-2026-submission`.
 2. After the hackathon: the ridge labels (tune under WSL), REMS ground temperature, the Earth backroom view, and the site generator for a frontier site.
 
 ## Open issues

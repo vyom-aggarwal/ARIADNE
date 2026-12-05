@@ -5,7 +5,7 @@
 import { type EvaSnapshot, microgray, replaySnapshot, snapshot } from "../core/eva/sim";
 import { type EvaState, setEva } from "../core/eva/store";
 import { refugeName } from "../core/plan/storm";
-import LabelBadge from "../planner/LabelBadge";
+import LabelMark, { LabelNote } from "../planner/LabelMark";
 import type { Plan, Replay } from "../planner/types";
 import { clock } from "./EvaControls";
 
@@ -36,7 +36,7 @@ export function ReplayButton({ replay, eva }: { replay: Replay | null; eva: EvaS
       End the storm replay
     </button>
   ) : (
-    <button type="button" aria-pressed="false" onClick={() => startReplay(replay, eva.preset)}>
+    <button type="button" aria-pressed="false" onClick={() => startReplay(replay, eva.preset)} data-nolabel="event name">
       Replay the May 20, 2024 storm
     </button>
   );
@@ -65,52 +65,77 @@ export function ReplayPanel({ plan, replay, eva, view }: { plan: Plan; replay: R
   const before = eva.t < view.alertMin;
   const fmt = (v: number) => Math.round(v).toLocaleString("en-US");
   return (
-    <section className="replay-panel" aria-labelledby="replay-heading" data-replay-phase={before ? "before" : "after"}>
-      <h3 id="replay-heading">Storm replay: {replay.title}</h3>
-      <p>
-        A far-side eruption: DONKI logs an EUV wave at 05:22 UTC and a halo CME at{" "}
-        {replay.event.cme.speed_km_s?.toLocaleString("en-US")} km/s{" "}
-        <LabelBadge label={replay.event.label} source={replay.event.source} />; the flare was later estimated at{" "}
-        {replay.flare.value} <LabelBadge label={replay.flare.label} source={replay.flare.source} />.{" "}
-        {replay.arrival.text} <LabelBadge label={replay.arrival.label} source={replay.arrival.source} /> Earth was{" "}
-        {replay.light_time_min.value.toFixed(1)} light-minutes away{" "}
-        <LabelBadge label={replay.light_time_min.label} source={replay.light_time_min.source} />, so a warning from
-        Earth would come after the particles: the crew acts on the alarm where they are.
+    <section className="replay-panel" aria-labelledby="replay-heading" data-replay-phase={before ? "before" : "after"}
+      data-label="MODELED">
+      <h3 id="replay-heading" data-nolabel="event name">Storm replay: {replay.title}</h3>
+      <p className="panel-note">
+        <LabelNote label="MODELED" source={replay.dose_scaling.text}>Values unless marked</LabelNote>
       </p>
       <p>
-        {before
-          ? `The event begins at mission time ${clock(view.alertMin)} (in ${Math.max(0, view.alertMin - eva.t).toFixed(1)} min).`
-          : `Alert at ${clock(view.alertMin)}: storm mode. ${doses && doses.choice !== "stay" ? `Both crew head for ${refugeName(doses.choice)} (${doses.walkMin.toFixed(0)} min on foot).` : ""}`}{" "}
-        <LabelBadge label={replay.alignment.label} source={`Replay alignment: ${replay.alignment.rule}`} />
+        A far-side eruption:{" "}
+        <span data-label={replay.event.label}>
+          DONKI logs an EUV wave at 05:22 UTC and a halo CME at{" "}
+          {replay.event.cme.speed_km_s?.toLocaleString("en-US")} km/s{" "}
+          <LabelMark label={replay.event.label} source={replay.event.source} />
+        </span>
+        ; the flare was later estimated at{" "}
+        <span data-label={replay.flare.label}>
+          {replay.flare.value} <LabelMark label={replay.flare.label} source={replay.flare.source} />
+        </span>
+        .{" "}
+        <span data-label={replay.arrival.label}>
+          {replay.arrival.text} <LabelMark label={replay.arrival.label} source={replay.arrival.source} />
+        </span>{" "}
+        Earth was{" "}
+        <span data-label={replay.light_time_min.label}>
+          {replay.light_time_min.value.toFixed(1)} light-minutes{" "}
+          <LabelMark label={replay.light_time_min.label} source={replay.light_time_min.source} />
+        </span>{" "}
+        away, so a warning from Earth would come after the particles: the crew acts on the alarm where they are.
+      </p>
+      <p>
+        <span data-label={replay.alignment.label}>
+          {before
+            ? `The event begins at mission time ${clock(view.alertMin)} (in ${Math.max(0, view.alertMin - eva.t).toFixed(1)} min).`
+            : `Alert at ${clock(view.alertMin)}: storm mode.`}{" "}
+          <LabelMark label={replay.alignment.label} source={`Replay alignment: ${replay.alignment.rule}`} />
+        </span>
+        {!before && doses && doses.choice !== "stay" && (
+          <> Both crew head for {refugeName(doses.choice)} ({doses.walkMin.toFixed(0)} min on foot).</>
+        )}
       </p>
       <dl className="replay-doses">
         <div>
           <dt>Curiosity's RAD, the whole event</dt>
-          <dd>
+          <dd data-label={replay.rad_dose_uGy.label}>
             {fmt(replay.rad_dose_uGy.value)} µGy{" "}
-            <LabelBadge label={replay.rad_dose_uGy.label} source={`${replay.rad_dose_uGy.meaning}. ${replay.rad_dose_uGy.source}`} />
+            <LabelMark label={replay.rad_dose_uGy.label} source={`${replay.rad_dose_uGy.meaning}. ${replay.rad_dose_uGy.source}`} />
           </dd>
         </div>
         {doses && (
           <>
             <div>
               <dt>EV1 staying put in the open</dt>
-              <dd>{fmt(doses.staying)} µGy <LabelBadge label="MODELED" source={replay.dose_scaling.text} /></dd>
+              <dd title={replay.dose_scaling.text}>{fmt(doses.staying)} µGy</dd>
             </div>
             <div>
               <dt>EV1 going to {refugeName(doses.choice)}</dt>
-              <dd>{fmt(doses.refuge)} µGy <LabelBadge label="MODELED" source={replay.dose_scaling.text} /></dd>
+              <dd title={replay.dose_scaling.text}>{fmt(doses.refuge)} µGy</dd>
             </div>
             <div>
               <dt>Avoided</dt>
-              <dd>{fmt(doses.avoided)} µGy <LabelBadge label="MODELED" source={`${replay.dose_scaling.text} Rover shielding S is a PLACEHOLDER.`} /></dd>
+              <dd title={`${replay.dose_scaling.text} Rover shielding S is a PLACEHOLDER.`}>{fmt(doses.avoided)} µGy</dd>
             </div>
           </>
         )}
       </dl>
       <p className="note">
-        {replay.dose_scaling.text} Event length {doses?.eventMin ?? 120} min <LabelBadge label="PLACEHOLDER" source="JPL gives no duration; the event length is a team placeholder." />.{" "}
-        {replay.donki.disclaimer}
+        {replay.dose_scaling.text}{" "}
+        <span data-label="PLACEHOLDER">
+          Event length {doses?.eventMin ?? 120} min{" "}
+          <LabelMark label="PLACEHOLDER" source="JPL gives no duration; the event length is a team placeholder." />
+        </span>
+        . {replay.donki.disclaimer}
       </p>
     </section>
   );

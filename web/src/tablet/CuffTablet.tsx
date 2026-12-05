@@ -11,7 +11,7 @@ import { useSite } from "../core/site";
 import EvaControls, { clock } from "../eva/EvaControls";
 import { evaView, ReplayButton, ReplayPanel } from "../eva/replay";
 import { type Alert, alertsFor } from "../hud/model";
-import LabelBadge from "../planner/LabelBadge";
+import LabelMark, { LabelNote } from "../planner/LabelMark";
 import type { Manifest, Photo, Plan, Station } from "../planner/types";
 import { newId, type SampleEntry, sampleLog } from "./sampleLog";
 
@@ -86,7 +86,7 @@ function Steps({ station }: { station: Station }) {
           </li>
         ))}
       </ol>
-      <p className="step-help">
+      <p className="step-help" data-nolabel="citation">
         Why these steps: field geology means observing and describing in detail what you see, and
         recording it (Ross and Eppler, NASA Johnson Space Center, 2015).
       </p>
@@ -118,7 +118,7 @@ function SampleLogPanel({ plan, station, t, preset }: { plan: Plan; station: Sta
     refresh();
   };
   return (
-    <section className="tablet-card" aria-labelledby="log-heading">
+    <section className="tablet-card" aria-labelledby="log-heading" data-nolabel="the crew's own log">
       <h3 id="log-heading">Sample log</h3>
       <p className="note">Stored only in this browser; it works offline. Station {station?.id ?? "none"}, mission time {clock(t)}.</p>
       <label className="tablet-field">
@@ -166,11 +166,16 @@ export default function CuffTablet({ site = "boxwork" }: { site?: string }) {
               <ReplayButton replay={data.replay} eva={eva} />
             </div>
             {data.replay && view && <ReplayPanel plan={plan} replay={data.replay} eva={eva} view={view} />}
-            <div className="tablet" data-testid="tablet">
+            <div className="tablet" data-testid="tablet" data-label="MODELED">
               <header className="tablet-bar">
-                <span>{clock(eva.t)} elapsed</span>
-                <span>Margin {snap.marginMin.toFixed(0)} min <LabelBadge label="MODELED" source="Thread margin above the reserve, from the plan" /></span>
-                <span>Rover {snap.minutesToRover?.toFixed(0) ?? "?"} min on foot <LabelBadge label="MODELED" source="Walking minutes to the rover wherever it is (walker model, PLACEHOLDER suit)" /></span>
+                <span data-label="PLACEHOLDER">
+                  {clock(eva.t)} elapsed <LabelMark label="PLACEHOLDER" source="Mission time of the simulated EVA" />
+                </span>
+                <span title="MODELED: thread margin above the reserve, from the plan">Margin {snap.marginMin.toFixed(0)} min</span>
+                <span title="MODELED: walking minutes to the rover wherever it is (walker model, PLACEHOLDER suit)">
+                  Rover {snap.minutesToRover?.toFixed(0) ?? "?"} min on foot
+                </span>
+                <LabelNote label="MODELED" source="Values from the plan along the simulated EVA">Unless marked</LabelNote>
               </header>
               <TabletAlerts alerts={alerts} />
               <div className="tablet-grid">
@@ -186,8 +191,7 @@ export default function CuffTablet({ site = "boxwork" }: { site?: string }) {
                             The {st.role} station of transect {st.transect}, {Math.round(distanceM(snap.ev1, st.xy_m))} m at{" "}
                             {Math.round(bearingDeg(snap.ev1, st.xy_m))}° from north.
                           </>
-                        )}{" "}
-                        <LabelBadge label="MODELED" source="Station from the plan; bearing clockwise from north" />
+                        )}
                       </p>
                       <figure className="see-photo">
                         {ph ? (
@@ -195,8 +199,8 @@ export default function CuffTablet({ site = "boxwork" }: { site?: string }) {
                             <div className="see-crop" style={{ aspectRatio: `1 / ${0.75 * ph.show_top_fraction}` }}>
                               <img src={data.base + ph.file} alt={`Curiosity Navcam view toward transect ${st.transect}, sol ${ph.sol}`} />
                             </div>
-                            <figcaption>
-                              What you'll see: Navcam, sol {ph.sol}, from Curiosity's path toward this transect. Courtesy NASA/JPL-Caltech. <LabelBadge label="MEASURED" source={`Raw image ${ph.imageid}`} />
+                            <figcaption data-label="MEASURED">
+                              What you'll see: Navcam, sol {ph.sol}, from Curiosity's path toward this transect. Courtesy NASA/JPL-Caltech. <LabelMark label="MEASURED" source={`Raw image ${ph.imageid}`} />
                             </figcaption>
                           </>
                         ) : (
@@ -216,8 +220,7 @@ export default function CuffTablet({ site = "boxwork" }: { site?: string }) {
                       <figure className="tablet-home">
                         <LineHome path={snap.storm.home_path_xy_m} ev1={snap.ev1} />
                         <figcaption>
-                          The circle is you, the square the rover: {snap.storm.home_walk_min?.toFixed(0)} min on foot from the last check point{" "}
-                          <LabelBadge label="MODELED" source="Fastest walk to where the rover parks next (walker model)" />
+                          The circle is you, the square the rover: {snap.storm.home_walk_min?.toFixed(0)} min on foot from the last check point.
                         </figcaption>
                       </figure>
                     </section>

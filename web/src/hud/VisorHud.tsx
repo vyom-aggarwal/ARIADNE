@@ -11,7 +11,7 @@ import { refugeName } from "../core/plan/storm";
 import { useSite } from "../core/site";
 import EvaControls, { clock } from "../eva/EvaControls";
 import { evaView, ReplayButton, ReplayPanel } from "../eva/replay";
-import LabelBadge from "../planner/LabelBadge";
+import { LabelNote } from "../planner/LabelMark";
 import type { Plan } from "../planner/types";
 import HudOverlay from "./HudOverlay";
 import { hudElements } from "./model";
@@ -100,7 +100,7 @@ export default function VisorHud({ site = "boxwork" }: { site?: string }) {
   latest.current = follow;
 
   return (
-    <section className="visor" aria-labelledby="visor-heading">
+    <section className="visor" aria-labelledby="visor-heading" data-label="MODELED">
       <div className="visor-main">
         <h2 id="visor-heading" className="visor-title">Visor HUD</h2>
         {error && <p role="alert">{error}</p>}
@@ -126,7 +126,7 @@ export default function VisorHud({ site = "boxwork" }: { site?: string }) {
               {drawer ? <PanelRightClose size={16} aria-hidden="true" /> : <PanelRightOpen size={16} aria-hidden="true" />}
             </button>
           </div>
-          <div className="drawer-body" id="visor-drawer-body" hidden={!drawer}>
+          <div className="drawer-body" id="visor-drawer-body" hidden={!drawer} data-label="MODELED">
             <EvaControls plans={data.plans} idPrefix="hud" />
             <div className="voice-controls" role="group" aria-label="Voice commands">
               <button type="button" onClick={() => run("distance-home")}>Distance home</button>
@@ -146,10 +146,12 @@ export default function VisorHud({ site = "boxwork" }: { site?: string }) {
             </p>
             {data.replay && view && <ReplayPanel plan={plan} replay={data.replay} eva={eva} view={view} />}
             <p className="note">
-              The visor shows at most four elements, in white and cyan with dark outlines; each has its
-              own shape. Values are MODELED from the plan and simulated <LabelBadge label="PLACEHOLDER" source="Simulated EVA; suit status is consumables left on the walker model." />.
-              {view?.stormOn && !eva.replay && snap.storm && ` Storm mode: ${refugeName(snap.storm.choice)}, dose ${snap.storm.dose.toFixed(0)} against ${snap.storm.dose_staying.toFixed(0)} open-sky minutes staying put over a ${plan.storm?.event_duration_min ?? 120}-minute event.`}{" "}
-              {view?.stormOn && !eva.replay && <LabelBadge label="MODELED" source="Storm mode by lowest modeled dose; event length and rover shielding are PLACEHOLDER." />}
+              The visor shows at most four elements, in white and cyan on soft plates; each has its own
+              shape. Its values are modeled from the plan, along a simulated walk.
+              {view?.stormOn && !eva.replay && snap.storm && ` Storm mode: ${refugeName(snap.storm.choice)}, dose ${snap.storm.dose.toFixed(0)} against ${snap.storm.dose_staying.toFixed(0)} open-sky minutes staying put over a ${plan.storm?.event_duration_min ?? 120}-minute event (event length and rover shielding are PLACEHOLDER).`}
+            </p>
+            <p className="panel-note">
+              <LabelNote label="MODELED" source="Values from the plan along the simulated EVA; storm mode by lowest modeled dose.">Visor values</LabelNote>
             </p>
           </div>
         </aside>

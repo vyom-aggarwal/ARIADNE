@@ -3,6 +3,7 @@
 // bearings and distances, landmark thumbnails, abort routes to the rover and the timeline. The
 // print stylesheet (styles.css, @media print) keeps it to one landscape page; it is the backup
 // if electronics fail, after the paper cuff checklists Apollo crews carried.
+import { useEffect, useRef, useState } from "react";
 import { bearingDeg, blocks, distanceM, type XY } from "../core/eva/sim";
 import { stormAt } from "../core/plan/storm";
 import { setEva, useEva } from "../core/eva/store";
@@ -150,13 +151,13 @@ export function Card({ manifest, base, plan, preset }: { manifest: Manifest; bas
     .filter((p, i, a) => a.findIndex((q) => q.imageid === p.imageid) === i)
     .slice(0, 3);
   return (
-    <article className="cuff-card" aria-labelledby="card-title">
+    <article className="cuff-card" aria-labelledby="card-title" data-label="MODELED">
       <header className="card-head">
         <h3 id="card-title">ARIADNE cuff card · {manifest.title} · {PRESET_TITLES[preset] ?? preset} route</h3>
         <p>
           {plan.stations.length} stations, {Math.round(plan.totals.minutes)} min, {Math.round(plan.totals.distance_m)} m.
           Walk limit to the rover {plan.scenario.shelter_max_min} min, reserve {plan.scenario.reserve_min} min.
-          Bearings are degrees from north, straight line from the previous point. MODELED on PLACEHOLDER settings; not mission guidance.
+          Bearings are degrees from north, straight line from the previous point. <span data-label-note="MODELED">MODELED on PLACEHOLDER settings</span>; not mission guidance.
         </p>
       </header>
       <div className="card-body">
@@ -203,6 +204,30 @@ export function Card({ manifest, base, plan, preset }: { manifest: Manifest; bas
   );
 }
 
+/** The card's print width in CSS pixels (10.3 in at 96 px per inch). */
+const CARD_PX = 10.3 * 96;
+
+/** On screen the card is previewed at its print size, zoomed to fit at most 900 px wide; print
+ * resets the zoom (styles.css, @media print). */
+function CardPreview({ children }: { children: React.ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState(900 / CARD_PX);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setZoom(Math.min(1, (el.clientWidth || 900) / CARD_PX));
+    fit();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    return () => ro?.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="card-preview">
+      <div className="card-scale" style={{ zoom }}>{children}</div>
+    </div>
+  );
+}
+
 export default function CuffCard({ site = "boxwork" }: { site?: string }) {
   const { site: data, error } = useSite(site);
   const eva = useEva();
@@ -226,7 +251,9 @@ export default function CuffCard({ site = "boxwork" }: { site?: string }) {
             <button type="button" onClick={() => window.print()}>Print the card</button>
             <span className="note">Prints on one landscape page.</span>
           </div>
-          <Card manifest={data.manifest} base={data.base} plan={plan} preset={eva.preset} />
+          <CardPreview>
+            <Card manifest={data.manifest} base={data.base} plan={plan} preset={eva.preset} />
+          </CardPreview>
         </>
       )}
     </section>
