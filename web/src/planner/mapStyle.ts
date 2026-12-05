@@ -11,4 +11,5 @@ export const MAP_STYLE = {
   casingWidth: 1.5,
   dark: [16, 19, 26, 255] as RGBA,
   light: [232, 236, 242, 255] as RGBA,
+  plate: [10, 12, 16, 200] as RGBA, // behind map labels, as the visor's plates
 };

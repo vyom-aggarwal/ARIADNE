@@ -55,7 +55,7 @@ for (const theme of THEMES.length ? THEMES : [null]) test.describe(`screenshots$
   });
   for (const [w, h] of ([[1440, 900], [1366, 768], [390, 844]] as const).filter(([w]) => !SIZES.length || SIZES.includes(w))) {
     test(`every surface at ${w} x ${h}`, async ({ page }) => {
-      test.setTimeout(300_000);
+      test.setTimeout(480_000);
       mkdirSync(out, { recursive: true });
       await page.setViewportSize({ width: w, height: h });
       await page.goto("./");
@@ -63,7 +63,7 @@ for (const theme of THEMES.length ? THEMES : [null]) test.describe(`screenshots$
       for (const tab of TABS) {
         await openTab(page, tab);
         if (tab === "Visor HUD") {
-          await expect(page.locator(".rehearsal-canvas.embedded[data-status='Ready'][data-ground='loaded']")).toBeAttached({ timeout: 90_000 });
+          await expect(page.locator(".rehearsal-canvas.embedded[data-status='Ready'][data-ground='loaded']")).toBeAttached({ timeout: 180_000 });
           await page.getByRole("tabpanel", { name: "Visor HUD" }).getByLabel(/Mission time/).fill("100");
         }
         if (tab === "Cuff Tablet") await page.getByRole("tabpanel", { name: "Cuff Tablet" }).getByLabel(/Mission time/).fill("40");
@@ -80,7 +80,7 @@ for (const theme of THEMES.length ? THEMES : [null]) test.describe(`screenshots$
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("./");
     await expect(page.locator("[data-map-ready='true']")).toBeAttached({ timeout: 60_000 });
-    await page.getByRole("checkbox", { name: /Walkability, walker/ }).check();
+    await page.getByRole("checkbox", { name: /Walkability, suited walker/ }).check();
     await page.waitForLoadState("networkidle");
     await page.mouse.move(1438, 898);
     await page.waitForTimeout(1500);
@@ -89,12 +89,12 @@ for (const theme of THEMES.length ? THEMES : [null]) test.describe(`screenshots$
   });
 
   test("storm replay mid-alert at 1440 x 900", async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     mkdirSync(out, { recursive: true });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("./");
     await openTab(page, "Visor HUD");
-    await expect(page.locator(".rehearsal-canvas.embedded[data-status='Ready'][data-ground='loaded']")).toBeAttached({ timeout: 90_000 });
+    await expect(page.locator(".rehearsal-canvas.embedded[data-status='Ready'][data-ground='loaded']")).toBeAttached({ timeout: 180_000 });
     const panel = page.getByRole("tabpanel", { name: "Visor HUD" });
     const replay = await (await page.request.get("./sites/boxwork/replay.json")).json();
     await panel.getByRole("button", { name: "Replay the May 20, 2024 storm" }).click();

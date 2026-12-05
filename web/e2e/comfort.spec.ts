@@ -8,7 +8,7 @@
 //     in the app (the ARIADNE mark's gradient is SVG, not CSS).
 //   - Dark theme: primary text between 10:1 and 14:1 against what it sits on (axe enforces the
 //     4.5:1 floor on everything).
-//   - At most 15 visible label marks per surface.
+//   - At most 15 visible label marks per surface, and the visor's plates never overlap.
 //   - Saturation: with the map and 3D canvases masked, pixels with OKLCH chroma above 0.12 cover
 //     at most 1.5% of the screenshot; with any one analysis layer on at its default opacity, at
 //     most 15% of the map.
@@ -222,6 +222,13 @@ for (const theme of THEMES) {
           expect(r.primary.length, "primary text was found").toBeGreaterThan(0);
           expect(r.primary.filter((p) => p.ratio < 10 || p.ratio > 14), "primary text outside 10:1 to 14:1").toEqual([]);
         }
+
+        // the visor's plates never overlap one another
+        const plates = await page.locator(".hud-el").evaluateAll((els) =>
+          els.map((e) => { const r = e.getBoundingClientRect(); return { kind: e.getAttribute("data-hud-element"), l: r.left, t: r.top, r: r.right, b: r.bottom }; }));
+        for (const [i, a] of plates.entries())
+          for (const b of plates.slice(i + 1))
+            expect(a.l >= b.r || b.l >= a.r || a.t >= b.b || b.t >= a.b, `${a.kind} and ${b.kind} plates overlap`).toBe(true);
 
         const shot = await page.screenshot({ mask: [page.locator("canvas")], maskColor: "#808080" });
         const share = saturatedShare(shot);

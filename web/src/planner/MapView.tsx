@@ -4,10 +4,11 @@
 import { OrthographicView } from "@deck.gl/core";
 import { BitmapLayer, GeoJsonLayer, IconLayer, PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import DeckGL from "@deck.gl/react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import LabelMark from "./LabelMark";
 import { isAnalysis, type LayerState, Swatch } from "./LayerPanel";
 import type { Layer, Manifest, Plan } from "./types";
+import { bbox, type Fit, fitView, openArea } from "./fitView";
 import { MAP_STYLE } from "./mapStyle";
 
 export { MAP_STYLE };
@@ -141,8 +142,30 @@ export default function MapView({ manifest, base, layerState, plan, onReady }: P
   const local = (p: XY): XY => [p[0] - ox, p[1] - oy];
   const [zoom, setZoom] = useState(-1.2);
   const stage = local(manifest.staging_xy_m);
-  const initialViewState = { target: [stage[0], stage[1], 0] as [number, number, number], zoom: -1.2,
-    minZoom: -4, maxZoom: 4 };
+  // the first view fits the selected route and its relay sites into the part of the map the
+  // panels leave open; it is set once, so choosing another route or opening a panel later does
+  // not move the map
+  const mapRef = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState<Fit | null>(null);
+  useLayoutEffect(() => {
+    const el = mapRef.current;
+    if (fit || !plan || !el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    const scope = el.closest(".planner") ?? document;
+    const rects = [...scope.querySelectorAll(".float-panel, .view-switch, .map-dock")].map((p) => p.getBoundingClientRect());
+    // the route, the staging point and the relay sites the rover parks at during this route
+    const points = plan.legs.flatMap((l) => l.path_xy_m.map((p: XY) => local(p)));
+    const used = new Set(plan.stations.map((st) => st.relay));
+    const relays = (plan.rover?.relays ?? []).filter((rl) => used.has(rl.id)).map((rl) => local(rl.xy_m));
+    const f = fitView(bbox([...points, ...relays, stage]), r.width, r.height, openArea(r, rects));
+    setFit(f);
+    setZoom(f.zoom);
+  }, [plan, fit]);
+  const initialViewState = useMemo(() => ({
+    target: fit?.target ?? ([stage[0], stage[1], 0] as [number, number, number]),
+    zoom: fit?.zoom ?? -1.2, minZoom: -4, maxZoom: 4,
+  }), [fit]);
 
   const layers = useMemo(() => {
     const out: any[] = [];
@@ -247,14 +270,15 @@ export default function MapView({ manifest, base, layerState, plan, onReady }: P
           data: relays,
           getPosition: (r: any) => local(r.xy_m),
           getText: (r: any) => r.id.replace("RELAY", "R"),
-          getSize: 12,
           getColor: MAP_STYLE.light,
-          getPixelOffset: [0, -18],
+          getSize: 13,
+          getPixelOffset: [0, -22],
           fontWeight: 600,
           fontFamily: "Inter, system-ui, sans-serif",
-          outlineWidth: 2,
-          outlineColor: MAP_STYLE.dark,
-          fontSettings: { sdf: true },
+          // a dark plate behind each label, so it reads on bright and dark ground alike
+          background: true,
+          getBackgroundColor: MAP_STYLE.plate,
+          backgroundPadding: [4, 2],
         }),
       );
     }
@@ -292,7 +316,7 @@ export default function MapView({ manifest, base, layerState, plan, onReady }: P
   };
   return (
     <div className="map-wrap">
-      <div className="map" role="region" aria-label="Map of the site in metres; drag to pan, scroll or use the keyboard to zoom" tabIndex={0}>
+      <div className="map" ref={mapRef} role="region" aria-label="Map of the site in metres; drag to pan, scroll or use the keyboard to zoom" tabIndex={0}>
         <DeckGL
           views={new OrthographicView({ id: "ortho", flipY: false, controller: true })}
           initialViewState={initialViewState}
