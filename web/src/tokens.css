@@ -58,7 +58,9 @@
   --muted: #8b95a7;
   /* one accent: the selected route, the primary action, the active marker and focus */
   --accent: #7fc8d6;
-  --accent-tint: rgba(127, 200, 214, 0.14);
+  /* the primary button's fill: opaque (14% accent on --raised), so its contrast does not depend on
+     what is behind it; accent text on it is 6.0:1 */
+  --accent-tint: #2c3c4a;
   --accent-wash: rgba(127, 200, 214, 0.08);
   /* status, always with an icon or a word */
   --ok: #5fb98e;
@@ -84,7 +86,7 @@
     --text-2: #4a5568;
     --muted: #5d6b80;
     --accent: #0e7490;
-    --accent-tint: rgba(14, 116, 144, 0.12);
+    --accent-tint: #e7f1f4; /* opaque: 10% accent on white; accent text on it is 4.7:1 */
     --accent-wash: rgba(14, 116, 144, 0.08);
     --ok: #1e7a4e;
     --caution: #8a5a00;
@@ -108,7 +110,7 @@
   --text-2: #4a5568;
   --muted: #5d6b80;
   --accent: #0e7490;
-  --accent-tint: rgba(14, 116, 144, 0.12);
+  --accent-tint: #e7f1f4; /* opaque: 10% accent on white; accent text on it is 4.7:1 */
   --accent-wash: rgba(14, 116, 144, 0.08);
   --ok: #1e7a4e;
   --caution: #8a5a00;

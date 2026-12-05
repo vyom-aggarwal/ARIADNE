@@ -6,12 +6,13 @@
 //     out of the type checks and nothing else.
 //   - No text-shadow or coloured box-shadow outside the HUD plates, and no CSS gradient anywhere
 //     in the app (the ARIADNE mark's gradient is SVG, not CSS).
-//   - Dark theme: primary text between 10:1 and 14:1 against what it sits on (axe enforces the
-//     4.5:1 floor on everything).
+//   - Dark theme: primary text between 10:1 and 14:1 against what it sits on, and axe (WCAG 2.1
+//     A and AA, which holds the 4.5:1 floor) passes on every surface in both themes.
 //   - At most 15 visible label marks per surface, and the visor's plates never overlap.
 //   - Saturation: with the map and 3D canvases masked, pixels with OKLCH chroma above 0.12 cover
 //     at most 1.5% of the screenshot; with any one analysis layer on at its default opacity, at
 //     most 15% of the map.
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { PNG } from "pngjs";
 
@@ -201,7 +202,7 @@ for (const theme of THEMES) {
     test.use({ colorScheme: theme });
 
     for (const surface of SURFACES) {
-      test(`${surface.name}: type, shadows, gradients, contrast, marks and saturation`, async ({ page }) => {
+      test(`${surface.name}: type, shadows, gradients, contrast, axe, marks and saturation`, async ({ page }) => {
         test.setTimeout(120_000);
         await page.goto("./");
         // the system setting picks the theme: the page background is the theme's
@@ -222,6 +223,9 @@ for (const theme of THEMES) {
           expect(r.primary.length, "primary text was found").toBeGreaterThan(0);
           expect(r.primary.filter((p) => p.ratio < 10 || p.ratio > 14), "primary text outside 10:1 to 14:1").toEqual([]);
         }
+
+        const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+        expect(axe.violations.map((v) => `${v.id} (${v.impact}): ${v.help}`), "axe").toEqual([]);
 
         // the visor's plates never overlap one another
         const plates = await page.locator(".hud-el").evaluateAll((els) =>
