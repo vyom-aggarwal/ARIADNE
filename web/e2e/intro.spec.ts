@@ -11,7 +11,7 @@ test("intro shows on the first visit, is accessible and is remembered once dismi
   const intro = page.getByRole("dialog", { name: "A thread home on Mars" });
   await expect(intro).toBeVisible();
   await expect(intro).toContainText("two-astronaut Marswalk");
-  await expect(intro.locator(".label-badge")).toHaveCount(3); // three labeled facts
+  await expect(intro.locator(".label-mark")).toHaveCount(3); // three labeled facts, a mark each
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   await intro.getByRole("button", { name: "Explore" }).click();

@@ -30,7 +30,7 @@ export default function AssumptionsPanel({ items, notes }: { items: Assumption[]
       <h2 id="assumptions-heading">Assumptions</h2>
       <SiteNotes notes={notes} />
       <details data-label={shared ?? undefined}>
-        <summary>Placeholder settings ({items.length})</summary>
+        <summary data-nolabel="how many settings the list holds">Placeholder settings ({items.length})</summary>
         {shared && <p className="panel-note"><LabelNote label={shared}>All settings</LabelNote></p>}
         {groups.map((g) => (
           <table key={g} className="assumption-table" aria-label={g}>

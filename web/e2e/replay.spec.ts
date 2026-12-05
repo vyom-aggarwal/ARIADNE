@@ -24,8 +24,14 @@ test("storm replay triggers storm mode on cue", async ({ page }) => {
   await expect(panel.locator("[data-hud-element='alert'][data-shape='octagon']")).toContainText("Solar storm");
   const doses = panel.locator(".replay-doses");
   await expect(doses).toContainText("8,100 µGy");
-  await expect(doses.locator(".label-badge", { hasText: "MEASURED" })).toHaveCount(1);
-  await expect(doses.locator(".label-badge", { hasText: "MODELED" })).toHaveCount(3);
+  // RAD's dose has its own MEASURED mark; the three modeled doses carry the panel's shared label,
+  // which the panel shows once ("Values unless marked: MODELED")
+  await expect(doses.locator(".label-mark[data-label='MEASURED']")).toHaveCount(1);
+  const labels = await doses.locator("dd").evaluateAll((dds) =>
+    dds.map((dd) => dd.querySelector(".label-mark")?.getAttribute("data-label")
+      ?? dd.closest("[data-label]")?.getAttribute("data-label")));
+  expect(labels).toEqual(["MEASURED", "MODELED", "MODELED", "MODELED"]);
+  await expect(panel.locator(".replay-panel [data-label-note='MODELED']")).toBeVisible();
   expect(Number(await page.locator(".visor-frame").getAttribute("data-hud-count"))).toBeLessThanOrEqual(4);
   await panel.getByRole("button", { name: "End the storm replay" }).click();
 });
